@@ -22,13 +22,18 @@ La app corre en Docker en tu PC; los alumnos entran desde el navegador de su cel
    ```
    (Si Windows muestra un cartel para Docker, permití redes privadas **y públicas**: el hotspot suele quedar como red pública.)
 6. **Pasales la dirección**: `http://LA-IP` (por ejemplo `http://192.168.43.57`). Cada alumno se registra y prueba como cliente.
-7. **Datos de prueba** (estaciones, bicis): `bash docker/datos-prueba.sh` (con Git Bash en Windows).
+7. **Cargá los datos de la clase**, desde la carpeta del repo:
+   ```
+   node docker/datos-clase.mjs
+   ```
+   Crea 4 estaciones con 10 anclajes, 20 bicis (`BICI-001` a `BICI-020`, 5 por estación) y la membresía "Plan Clase" (100 viajes por día, sin espera, $0). Usa el admin del `.env`. Si ya estaban cargados no duplica nada.
+8. **Cada alumno**: se registra → Planes → contrata "Plan Clase" → Mi cuenta → Pagar → Inicio → código de la bici.
 
 Si se corta el hotspot y la IP cambia, no hay que reconstruir nada: solo pasar la nueva dirección.
 
 ## Limitaciones
 
-- **Cámara / escanear QR**: el navegador solo da la cámara en `https` o en `localhost`. Por `http://IP` la app avisa y se tipea el código de la bici (con los datos de prueba, `PB-001`). Si querés el QR, usá un túnel https (abajo).
+- **Cámara / escanear QR**: el navegador solo da la cámara en `https` o en `localhost`. Por `http://IP` la app avisa y se tipea el código de la bici (por ejemplo `BICI-001`). Si querés el QR, usá un túnel https (abajo).
 - **Mapa**: necesita internet y una key de Google Maps que permita la dirección `http://LA-IP/*`. Sin eso el mapa muestra un aviso y el resto funciona.
 
 ## Si los alumnos no pueden entrar

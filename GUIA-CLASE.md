@@ -18,10 +18,18 @@ La app corre en Docker en tu PC; los alumnos entran desde el navegador de su cel
    Suele ser `192.168.43.x` (Android) o `172.20.10.x` (iPhone).
 5. **Abrí el puerto en el firewall** (Windows). En PowerShell como administrador:
    ```
-   New-NetFirewallRule -DisplayName "PeopleBikes clase" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow
+   New-NetFirewallRule -DisplayName "PeopleBikes clase" -Direction Inbound -Protocol TCP -LocalPort 80,443 -Action Allow
    ```
    (Si Windows muestra un cartel para Docker, permití redes privadas **y públicas**: el hotspot suele quedar como red pública.)
-6. **Pasales la dirección**: `http://LA-IP` (por ejemplo `http://192.168.43.57`). Cada alumno se registra y prueba como cliente.
+6. **Pasales la dirección con https**: `https://LA-IP` (por ejemplo `https://192.168.43.57`). Con `https` pueden escanear el QR con la cámara.
+
+   La primera vez el celular avisa que la conexión no es privada: el certificado lo genera la app y ningún navegador lo conoce. Es esperable en una red local. Cada alumno lo acepta una vez:
+   - **Android (Chrome)**: "Configuración avanzada" → "Ir a LA-IP (sitio no seguro)".
+   - **iPhone (Safari)**: "Mostrar detalles" → "visitar este sitio web" → "Visitar sitio web".
+
+   Después, al tocar "Escanear el QR de la bici", el navegador pide permiso para la cámara: **Permitir**.
+
+   Si alguien no puede aceptar el aviso, `http://LA-IP` también funciona, pero sin cámara: se tipea el código de la bici.
 7. **Cargá los datos de la clase**, desde la carpeta del repo:
    ```
    node docker/datos-clase.mjs
@@ -33,16 +41,17 @@ Si se corta el hotspot y la IP cambia, no hay que reconstruir nada: solo pasar l
 
 ## Limitaciones
 
-- **Cámara / escanear QR**: el navegador solo da la cámara en `https` o en `localhost`. Por `http://IP` la app avisa y se tipea el código de la bici (por ejemplo `BICI-001`). Si querés el QR, usá un túnel https (abajo).
+- **Cámara / escanear QR**: el navegador solo da la cámara en `https` o en `localhost`. Por eso la dirección para la clase es `https://LA-IP` (paso 6). Por `http://` la app avisa y se tipea el código (por ejemplo `BICI-001`).
 - **Mapa**: necesita internet y una key de Google Maps que permita la dirección `http://LA-IP/*`. Sin eso el mapa muestra un aviso y el resto funciona.
 
 ## Si los alumnos no pueden entrar
 
 1. Desde tu propio celular (en el hotspot) abrí `http://LA-IP`. Si no carga: firewall (paso 5) o IP equivocada.
 2. Si a vos te anda y a ellos no: algunos celulares u operadoras **aíslan a los dispositivos del hotspot** entre sí. Probá con otro celular como hotspot, con la "zona con cobertura inalámbrica móvil" de Windows, o con el Wi-Fi del aula.
-3. Si el puerto 80 está ocupado en la PC: `PUERTO_WEB=8081` en el `.env`, `docker compose up -d`, abrí el 8081 en el firewall y la dirección pasa a ser `http://LA-IP:8081`.
+3. Si el puerto 80 o el 443 están ocupados en la PC: en el `.env` poné `PUERTO_WEB=8081` y/o `PUERTO_WEB_HTTPS=8443`, `docker compose up -d`, abrí esos puertos en el firewall y la dirección pasa a ser `https://LA-IP:8443`.
+4. Si la cámara no abre: que la dirección empiece con `https://`, y que el permiso de cámara del navegador no haya quedado en "Bloquear" (candado de la barra de direcciones → Permisos).
 
-## Opcional: túnel https (cámara/QR, o entrar sin el hotspot)
+## Opcional: túnel https (entrar sin el hotspot y sin el aviso del certificado)
 
 Con [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) instalado:
 ```

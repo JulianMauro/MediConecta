@@ -27,6 +27,16 @@ RUN npm run build
 # Etapa 2: nginx sirve los estaticos y reenvia /api al backend
 # ============================================================
 FROM nginx:1.27-alpine
+
+# Certificado autofirmado para servir por https (la camara del celular solo anda en
+# https). Se genera al construir la imagen: es para probar en una red local, no para
+# publicar en internet. Ningun navegador lo reconoce, por eso avisa la primera vez.
+RUN apk add --no-cache openssl \
+	&& openssl req -x509 -nodes -newkey rsa:2048 -days 825 \
+		-keyout /etc/nginx/clase.key -out /etc/nginx/clase.crt \
+		-subj "/CN=PeopleBikes clase" \
+	&& apk del openssl
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 80
+EXPOSE 80 443

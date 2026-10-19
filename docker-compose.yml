@@ -136,6 +136,8 @@ services:
       # La unica entrada desde la red. Si el 80 esta ocupado en la PC: PUERTO_WEB=8081
       # en el .env, y la URL pasa a ser http://IP:8081
       - "${PUERTO_WEB:-80}:80"
+      # https: hace falta para que los celulares puedan usar la camara y escanear el QR.
+      - "${PUERTO_WEB_HTTPS:-443}:443"
     depends_on:
       backend:
         # nginx resuelve "backend" al arrancar: si todavia no existe, no levanta.

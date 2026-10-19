@@ -1,0 +1,8 @@
+# Lo que no debe entrar al contexto de build del front.
+# .env tampoco: la URL de la API del contenedor la fija el Dockerfile (vacia).
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log

@@ -1,9 +1,16 @@
 # Levanta todo el sistema con: docker compose up --build
 #
-# Son tres contenedores:
+# Contenedores:
 #   postgres -> la base de datos
 #   activemq -> el broker JMS (colas de tickets/chat, topico de eventos de viaje)
-#   backend  -> la aplicacion Spring Boot
+#   backend  -> la aplicacion Spring Boot (API)
+#   frontend -> nginx: sirve la app web y reenvia /api al backend
+#   pgadmin  -> interfaz web de la base (opcional, solo para la PC)
+#
+# Para probarla desde otros dispositivos (por ejemplo la clase conectada al hotspot
+# de un celular) ver GUIA-CLASE.md. Solo el frontend esta abierto a la red: la base,
+# el broker, pgAdmin y la API directa quedan en 127.0.0.1 (solo esta PC). Es a
+# proposito: pgAdmin entra sin contrasena y ActiveMQ viene con admin/admin.
 #
 # Se comunican por la red interna "mediconecta-network". Dentro de esa red
 # cada servicio es alcanzable por su nombre, por eso la URL de la base
@@ -20,7 +27,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mediconecta}
     ports:
       # Se expone al host para poder conectarse con DBeaver / pgAdmin desde afuera.
-      - "5432:5432"
+      # 127.0.0.1: solo esta PC, no el resto de la red.
+      - "127.0.0.1:5432:5432"
     volumes:
       # Sin este volumen los datos se perderian al borrar el contenedor.
       - postgres_data:/var/lib/postgresql/data
@@ -45,7 +53,7 @@ services:
       PGADMIN_CONFIG_SERVER_MODE: 'False'
       PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
     ports:
-      - "5050:80"
+      - "127.0.0.1:5050:80"
     volumes:
       # Deja la conexion al servidor ya cargada al abrir pgAdmin.
       - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
@@ -67,9 +75,9 @@ services:
       ACTIVEMQ_ADMIN_PASSWORD: ${ACTIVEMQ_PASSWORD:-admin}
     ports:
       # OpenWire: es el que usa la app para mandar/recibir mensajes JMS.
-      - "61616:61616"
+      - "127.0.0.1:61616:61616"
       # Consola web de colas/topicos.
-      - "8161:8161"
+      - "127.0.0.1:8161:8161"
     networks:
       - mediconecta-network
     healthcheck:
@@ -95,8 +103,13 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@mediconecta.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin1234}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:5174,http://localhost:5175}
+      # Intentos de login fallidos por IP antes de bloquear. En clase subirlo (50):
+      # con Docker Desktop todos los celulares pueden llegar con la misma IP y 5
+      # errores de tipeo de cualquiera bloquearian a todos.
+      LOGIN_MAX_INTENTOS: ${LOGIN_MAX_INTENTOS:-5}
     ports:
-      - "8080:8080"
+      # Solo esta PC (npm run dev, docker/datos-prueba.sh). La red entra por el frontend.
+      - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
         # No arranca hasta que la base este realmente lista, no solo iniciada.
@@ -111,6 +124,24 @@ services:
       timeout: 5s
       retries: 5
       start_period: 60s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Key de Maps JavaScript del front (publica por diseno, restringida por dominio).
+        VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+    container_name: mediconecta-frontend
+    ports:
+      # La unica entrada desde la red. Si el 80 esta ocupado en la PC: PUERTO_WEB=8081
+      # en el .env, y la URL pasa a ser http://IP:8081
+      - "${PUERTO_WEB:-80}:80"
+    depends_on:
+      backend:
+        # nginx resuelve "backend" al arrancar: si todavia no existe, no levanta.
+        condition: service_healthy
+    networks:
+      - mediconecta-network
 
 volumes:
   postgres_data:

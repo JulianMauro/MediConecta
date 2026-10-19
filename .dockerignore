@@ -4,6 +4,10 @@
 target/
 !target/*.jar
 
+# El front tiene su propio Dockerfile y contexto (./frontend). Sin esto, el build
+# del backend arrastra node_modules (cientos de MB) que no usa.
+frontend/
+
 .git/
 .gitignore
 .gitattributes

@@ -1,0 +1,46 @@
+# Probar PeopleBikes en clase (PC + hotspot del celular)
+
+La app corre en Docker en tu PC; los alumnos entran desde el navegador de su celular, conectados al mismo hotspot.
+
+## Pasos
+
+1. **Conectá la PC al hotspot de tu celular** (por Wi-Fi). Los alumnos se conectan al mismo hotspot.
+2. **Creá el `.env`**: copiá `.env.example` como `.env` y cambiá las contraseñas. Sobre todo `ADMIN_PASSWORD`: los alumnos van a tener la app abierta y la clave por defecto está en el README. Para la clase poné también `LOGIN_MAX_INTENTOS=50`.
+3. **Levantá todo**, desde la carpeta del repo:
+   ```
+   docker compose up -d --build
+   ```
+   La primera vez tarda varios minutos. Está lista cuando `docker compose ps` muestra `mediconecta-frontend` en `Up`. En la PC probá `http://localhost`.
+4. **Averiguá la IP de la PC en el hotspot**:
+   - Windows: `ipconfig` → "Adaptador de LAN inalámbrica Wi-Fi" → "Dirección IPv4".
+   - Mac: `ipconfig getifaddr en0` · Linux: `hostname -I`
+   
+   Suele ser `192.168.43.x` (Android) o `172.20.10.x` (iPhone).
+5. **Abrí el puerto en el firewall** (Windows). En PowerShell como administrador:
+   ```
+   New-NetFirewallRule -DisplayName "PeopleBikes clase" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow
+   ```
+   (Si Windows muestra un cartel para Docker, permití redes privadas **y públicas**: el hotspot suele quedar como red pública.)
+6. **Pasales la dirección**: `http://LA-IP` (por ejemplo `http://192.168.43.57`). Cada alumno se registra y prueba como cliente.
+7. **Datos de prueba** (estaciones, bicis): `bash docker/datos-prueba.sh` (con Git Bash en Windows).
+
+Si se corta el hotspot y la IP cambia, no hay que reconstruir nada: solo pasar la nueva dirección.
+
+## Limitaciones
+
+- **Cámara / escanear QR**: el navegador solo da la cámara en `https` o en `localhost`. Por `http://IP` la app avisa y se tipea el código de la bici (con los datos de prueba, `PB-001`). Si querés el QR, usá un túnel https (abajo).
+- **Mapa**: necesita internet y una key de Google Maps que permita la dirección `http://LA-IP/*`. Sin eso el mapa muestra un aviso y el resto funciona.
+
+## Si los alumnos no pueden entrar
+
+1. Desde tu propio celular (en el hotspot) abrí `http://LA-IP`. Si no carga: firewall (paso 5) o IP equivocada.
+2. Si a vos te anda y a ellos no: algunos celulares u operadoras **aíslan a los dispositivos del hotspot** entre sí. Probá con otro celular como hotspot, con la "zona con cobertura inalámbrica móvil" de Windows, o con el Wi-Fi del aula.
+3. Si el puerto 80 está ocupado en la PC: `PUERTO_WEB=8081` en el `.env`, `docker compose up -d`, abrí el 8081 en el firewall y la dirección pasa a ser `http://LA-IP:8081`.
+
+## Opcional: túnel https (cámara/QR, o entrar sin el hotspot)
+
+Con [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) instalado:
+```
+cloudflared tunnel --url http://localhost:80
+```
+Te da una dirección `https://....trycloudflare.com` que anda desde cualquier lugar con internet, con cámara. Cerrala al terminar la clase: mientras está abierta, cualquiera con el link puede entrar.

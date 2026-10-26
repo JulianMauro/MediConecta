@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { tieneRol } from '../lib/roles';
 import type { Rol } from '../types/dto';
 
 interface Props {
@@ -14,7 +15,7 @@ export function ProtectedRoute({ children, rolRequerido }: Props) {
 
 	if (cargando) return <p className="centrado">Cargando...</p>;
 	if (!usuario) return <Navigate to="/login" replace />;
-	if (rolRequerido && usuario.rol !== rolRequerido) return <Navigate to="/" replace />;
+	if (rolRequerido && !tieneRol(usuario.rol, rolRequerido)) return <Navigate to="/" replace />;
 
 	return <>{children}</>;
 }

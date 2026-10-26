@@ -2427,6 +2427,31 @@ label {
 }
 
 /* ==========================================================================
+   Migration Manager (superadmin)
+   ========================================================================== */
+
+/* Revisar de nuevo + Ejecutar, al costado del titulo: en el celular bajan juntos. */
+.acciones-migracion {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--e-2);
+}
+
+/* Problemas y advertencias: cada tabla con su titulo, separada de lo de arriba. */
+.bloque-migracion {
+	margin-top: var(--e-5);
+}
+
+.bloque-migracion h3 {
+	margin-bottom: var(--e-2);
+}
+
+/* El nombre del archivo, debajo de la empresa en el historial. */
+.migracion-archivo {
+	display: block;
+}
+
+/* ==========================================================================
    Panel de administracion
    ========================================================================== */
 

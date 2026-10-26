@@ -110,7 +110,7 @@ public class PagoService {
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "pago no encontrado"));
 
 		boolean esDueño = pago.getUsuario().getId().equals(solicitante.getId());
-		if (!esDueño && solicitante.getRol() != Rol.ADMIN) {
+		if (!esDueño && !solicitante.getRol().incluye(Rol.ADMIN)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "no podes operar sobre el pago de otro usuario");
 		}
 		return pago;

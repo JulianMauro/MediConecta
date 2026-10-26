@@ -25,10 +25,13 @@ export function limpiarTokens(): void {
 
 export class ApiError extends Error {
 	status: number;
+	/** El body de la respuesta de error, para los endpoints que mandan mas que un mensaje (ej. el reporte de una migracion con 422). */
+	datos?: unknown;
 
-	constructor(status: number, mensaje: string) {
+	constructor(status: number, mensaje: string, datos?: unknown) {
 		super(mensaje);
 		this.status = status;
+		this.datos = datos;
 	}
 }
 
@@ -67,11 +70,16 @@ interface Opciones {
 	autenticado?: boolean;
 }
 
-/** Wrapper unico de fetch: agrega el JSON, el Authorization header, y reintenta una vez si el access token vencio. */
+/**
+ * Wrapper unico de fetch: agrega el JSON, el Authorization header, y reintenta una vez si el access token vencio.
+ * Un body FormData (subida de archivos) va tal cual y sin Content-Type: el navegador arma el
+ * multipart con su boundary, y si se lo pisara el backend no podria leer las partes.
+ */
 async function request<T>(method: string, path: string, opciones: Opciones = {}, reintentar = true): Promise<T> {
 	const { body, autenticado = true } = opciones;
+	const esFormulario = body instanceof FormData;
 
-	const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+	const headers: Record<string, string> = esFormulario ? {} : { 'Content-Type': 'application/json' };
 	if (autenticado) {
 		const token = getAccessToken();
 		if (token) headers.Authorization = `Bearer ${token}`;
@@ -80,7 +88,7 @@ async function request<T>(method: string, path: string, opciones: Opciones = {},
 	const res = await fetch(`${BASE_URL}${path}`, {
 		method,
 		headers,
-		body: body !== undefined ? JSON.stringify(body) : undefined,
+		body: esFormulario ? body : body !== undefined ? JSON.stringify(body) : undefined,
 	});
 
 	if (res.status === 401 && autenticado && reintentar) {
@@ -101,7 +109,7 @@ async function request<T>(method: string, path: string, opciones: Opciones = {},
 
 	if (!res.ok) {
 		const mensaje = (data && (data.message ?? data.error)) || `error ${res.status}`;
-		throw new ApiError(res.status, mensaje);
+		throw new ApiError(res.status, mensaje, data);
 	}
 
 	return data as T;

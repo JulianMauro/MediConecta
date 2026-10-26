@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "empresa": "BiciFlota SA",
+  "algoritmoHash": "bcrypt",
+
+  "planes": [
+    {
+      "nombre": "Mensual Flota",
+      "tipo": "MENSUAL",
+      "tiempoPermitidoMinutos": 45,
+      "precio": 15000,
+      "tarifaMinutoExtra": 50,
+      "viajesPorDia": 6,
+      "tiempoEsperaMinutos": 10
+    }
+  ],
+
+  "estaciones": [
+    {
+      "codigo": "EST-PLAZA-ITALIA",
+      "nombre": "Plaza Italia",
+      "direccion": "Av. Santa Fe 3900, CABA",
+      "latitud": -34.5813,
+      "longitud": -58.4210,
+      "capacidad": 12
+    },
+    {
+      "codigo": "EST-CONGRESO",
+      "nombre": "Congreso",
+      "direccion": "Av. Entre Rios 50, CABA",
+      "capacidad": 8
+    }
+  ],
+
+  "bicicletas": [
+    { "codigo": "BF-0001", "estacion": "EST-PLAZA-ITALIA", "anclaje": 1 },
+    { "codigo": "BF-0002", "estacion": "EST-PLAZA-ITALIA" },
+    { "codigo": "BF-0003", "estacion": "EST-CONGRESO" }
+  ],
+
+  "usuarios": [
+    {
+      "nombre": "Ana",
+      "apellido": "Gomez",
+      "email": "ana.gomez@ejemplo.com",
+      "dni": "30111222",
+      "telefono": "1155550000",
+      "rol": "CLIENTE",
+      "passwordHash": "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy",
+      "plan": "Mensual Flota",
+      "planVence": "2030-12-31"
+    },
+    {
+      "nombre": "Bruno",
+      "apellido": "Diaz",
+      "email": "bruno.diaz@ejemplo.com",
+      "rol": "ADMIN",
+      "passwordHash": "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
+    }
+  ]
+}

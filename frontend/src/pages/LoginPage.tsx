@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../api/client';
+import { tieneRol } from '../lib/roles';
 
 export function LoginPage() {
 	const { login } = useAuth();
@@ -17,7 +18,7 @@ export function LoginPage() {
 		setEnviando(true);
 		try {
 			const usuario = await login({ email, password });
-			navigate(usuario.rol === 'ADMIN' ? '/admin' : '/');
+			navigate(tieneRol(usuario.rol, 'ADMIN') ? '/admin' : '/');
 		} catch (err) {
 			setError(err instanceof ApiError ? err.message : 'no se pudo iniciar sesion');
 		} finally {

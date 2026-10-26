@@ -18,6 +18,8 @@ public interface AnclajeRepository extends JpaRepository<Anclaje, Long> {
 
 	boolean existsByEstacionIdAndNumero(Long estacionId, int numero);
 
+	List<Anclaje> findByEstacionIdOrderByNumero(Long estacionId);
+
 	long countByEstacionId(Long estacionId);
 
 	/** Bloquea el anclaje de destino: dos viajes que cierran a la vez no pueden ocupar el mismo. */

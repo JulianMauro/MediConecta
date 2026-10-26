@@ -30,8 +30,12 @@ public class Usuario {
 	@Column(nullable = false, unique = true, length = 150)
 	private String email;
 
-	/** Nunca se guarda la clave en texto plano: aca va el hash BCrypt. */
-	@Column(name = "password_hash", nullable = false, length = 100)
+	/**
+	 * Nunca se guarda la clave en texto plano: aca va el hash, con su funcion como prefijo
+	 * ({bcrypt}$2a$10$...). 255 porque los de otras funciones (Argon2, PBKDF2 de Django)
+	 * mas el prefijo pasan de 100. En bases creadas antes, la amplia AmpliacionPasswordHash.
+	 */
+	@Column(name = "password_hash", nullable = false, length = 255)
 	private String passwordHash;
 
 	@Column(unique = true, length = 20)
@@ -76,6 +80,14 @@ public class Usuario {
 		this.dni = dni;
 		this.telefono = telefono;
 		this.rol = rol;
+	}
+
+	/**
+	 * Lo usa solo el re-hasheo del login: el hash nuevo representa la MISMA clave, hecha con
+	 * la funcion default. No es un cambio de clave.
+	 */
+	public void reemplazarPasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
 	}
 
 	public void desactivar() {

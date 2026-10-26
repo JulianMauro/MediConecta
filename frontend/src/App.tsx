@@ -12,6 +12,7 @@ import { EstacionesPage } from './pages/EstacionesPage';
 import { MapPage } from './pages/MapPage';
 import { AdminPage } from './pages/AdminPage';
 import { TicketsPage } from './pages/TicketsPage';
+import { MigracionesPage } from './pages/MigracionesPage';
 import {
 	AdminAlmacenes,
 	AdminEstaciones,
@@ -100,6 +101,15 @@ export default function App() {
 							<Route path="membresias" element={<AdminMembresias />} />
 							<Route path="qr" element={<AdminQr />} />
 						</Route>
+						{/* Solo SUPERADMIN: ProtectedRoute no aplica la jerarquia hacia arriba, un ADMIN vuelve al inicio. */}
+						<Route
+							path="/superadmin/migraciones"
+							element={
+								<ProtectedRoute rolRequerido="SUPERADMIN">
+									<MigracionesPage />
+								</ProtectedRoute>
+							}
+						/>
 						<Route path="*" element={<Navigate to="/" replace />} />
 					</Routes>
 				</main>

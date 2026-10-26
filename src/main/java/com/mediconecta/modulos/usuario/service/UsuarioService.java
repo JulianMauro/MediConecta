@@ -28,11 +28,34 @@ public class UsuarioService {
 		this.passwordEncoder = passwordEncoder;
 	}
 
+	/**
+	 * Alta hecha por un ADMIN desde el panel.
+	 *
+	 * SUPERADMIN no se crea por aca: si se pudiera, cualquier ADMIN se fabricaria uno y
+	 * entraria al Migration Manager. Solo lo crea SuperadminInicialSeeder.
+	 */
 	@Transactional
 	public UsuarioResponse crear(UsuarioRequest request) {
+		rechazarSuperadmin(request.rol());
 		Usuario usuario = crearInterno(request.nombre(), request.apellido(), request.email(), request.password(),
 				request.dni(), request.telefono(), request.rol());
 		return UsuarioResponse.desde(usuario);
+	}
+
+	private static void rechazarSuperadmin(Rol rol) {
+		if (rol == Rol.SUPERADMIN) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "el rol SUPERADMIN no se asigna desde el panel");
+		}
+	}
+
+	/**
+	 * Un SUPERADMIN tampoco se edita ni se da de baja desde el panel: un ADMIN podria
+	 * bajarle el rol o desactivarlo y dejar el sistema sin superadmin.
+	 */
+	private static void rechazarSiEsSuperadmin(Usuario usuario) {
+		if (usuario.getRol() == Rol.SUPERADMIN) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "un SUPERADMIN no se modifica desde el panel");
+		}
 	}
 
 	/** Alta publica (sin login): siempre entra como CLIENTE, nunca puede autoasignarse ADMIN. */
@@ -93,7 +116,7 @@ public class UsuarioService {
 	@Transactional(readOnly = true)
 	public UsuarioResponse obtenerPorId(UserPrincipal solicitante, Long id) {
 		boolean esElMismo = id.equals(solicitante.getId());
-		if (!esElMismo && solicitante.getRol() != Rol.ADMIN) {
+		if (!esElMismo && !solicitante.getRol().incluye(Rol.ADMIN)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "no podes ver los datos de otro usuario");
 		}
 		return UsuarioResponse.desde(buscar(id));
@@ -101,7 +124,9 @@ public class UsuarioService {
 
 	@Transactional
 	public UsuarioResponse actualizar(Long id, UsuarioUpdateRequest request) {
+		rechazarSuperadmin(request.rol());
 		Usuario usuario = buscar(id);
+		rechazarSiEsSuperadmin(usuario);
 
 		String dni = normalizar(request.dni());
 		// Si cambio el dni, hay que verificar que no lo tenga otro usuario.
@@ -122,7 +147,9 @@ public class UsuarioService {
 
 	@Transactional
 	public void desactivar(Long id) {
-		buscar(id).desactivar();
+		Usuario usuario = buscar(id);
+		rechazarSiEsSuperadmin(usuario);
+		usuario.desactivar();
 	}
 
 	private Usuario buscar(Long id) {

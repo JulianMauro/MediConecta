@@ -4,6 +4,7 @@ import { ticketsApi } from '../api/tickets';
 import { chatApi } from '../api/chat';
 import { viajesApi } from '../api/viajes';
 import { ApiError } from '../api/client';
+import { tieneRol } from '../lib/roles';
 import { GestionUsuarioModal } from '../components/soporte/GestionUsuarioModal';
 import type { CategoriaTicket, ChatMensajeResponse, EstadoTicket, TicketResponse, ViajeResponse } from '../types/dto';
 
@@ -239,7 +240,7 @@ function ChatPanel({
 					return (
 						<div key={m.id} className={propio ? 'burbuja burbuja-propia' : 'burbuja'}>
 							<span className="burbuja-autor">
-								{propio ? 'Vos' : m.remitenteRol === 'ADMIN' ? 'Administrador' : 'Usuario'}
+								{propio ? 'Vos' : tieneRol(m.remitenteRol, 'ADMIN') ? 'Administrador' : 'Usuario'}
 							</span>
 							<p>{m.contenido}</p>
 							<span className="burbuja-hora">{hora(m.fechaEnvio)}</span>
@@ -518,7 +519,7 @@ function VistaAdmin() {
 
 export function TicketsPage() {
 	const { usuario } = useAuth();
-	const esAdmin = usuario?.rol === 'ADMIN';
+	const esAdmin = !!usuario && tieneRol(usuario.rol, 'ADMIN');
 
 	return (
 		<div className="contenido">

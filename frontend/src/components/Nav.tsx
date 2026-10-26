@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { tieneRol } from '../lib/roles';
 import { RealtimeUsers } from './home/RealtimeUsers';
 import { IconoBici, IconoCuenta, IconoEstaciones, IconoMapa, IconoPlanes, IconoTickets } from './ui/Iconos';
 
@@ -76,7 +77,7 @@ export function Nav() {
 
 	if (!usuario) return null;
 
-	const esAdmin = usuario.rol === 'ADMIN';
+	const esAdmin = tieneRol(usuario.rol, 'ADMIN');
 
 	return (
 		<nav className="nav" aria-label="Navegación principal">
@@ -119,9 +120,14 @@ export function Nav() {
 					Admin
 				</NavLink>
 			)}
+			{usuario.rol === 'SUPERADMIN' && (
+				<NavLink to="/superadmin/migraciones" className="nav-admin">
+					Migraciones
+				</NavLink>
+			)}
 			<span className="nav-usuario">
 				<strong>{usuario.nombre}</strong>
-				{esAdmin ? 'Administrador' : 'Usuario'}
+				{usuario.rol === 'SUPERADMIN' ? 'Superadmin' : esAdmin ? 'Administrador' : 'Usuario'}
 			</span>
 			{/* En el celular no entra en la barra: pasa a "Mi cuenta", como en las apps nativas. */}
 			<button type="button" className="boton-secundario boton-chico solo-escritorio" onClick={logout}>

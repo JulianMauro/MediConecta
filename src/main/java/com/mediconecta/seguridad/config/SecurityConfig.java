@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -14,7 +16,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -25,6 +26,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.mediconecta.seguridad.UserDetailsServiceImpl;
+import com.mediconecta.seguridad.hash.FuncionesHash;
 import com.mediconecta.seguridad.jwt.JwtAuthenticationFilter;
 import com.mediconecta.seguridad.ratelimit.LoginRateLimitFilter;
 
@@ -45,6 +47,7 @@ public class SecurityConfig {
 	private final JwtAuthenticationFilter jwtAuthenticationFilter;
 	private final LoginRateLimitFilter loginRateLimitFilter;
 	private final UserDetailsServiceImpl userDetailsService;
+	private final FuncionesHash funcionesHash;
 	private final List<String> corsAllowedOrigins;
 	/** Solo el perfil "h2" prende la consola; con PostgreSQL siempre esta apagada. */
 	private final boolean h2ConsoleHabilitada;
@@ -52,11 +55,13 @@ public class SecurityConfig {
 	public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
 			LoginRateLimitFilter loginRateLimitFilter,
 			UserDetailsServiceImpl userDetailsService,
+			FuncionesHash funcionesHash,
 			@Value("${app.cors.allowed-origins}") List<String> corsAllowedOrigins,
 			@Value("${spring.h2.console.enabled:false}") boolean h2ConsoleHabilitada) {
 		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
 		this.loginRateLimitFilter = loginRateLimitFilter;
 		this.userDetailsService = userDetailsService;
+		this.funcionesHash = funcionesHash;
 		this.corsAllowedOrigins = corsAllowedOrigins;
 		this.h2ConsoleHabilitada = h2ConsoleHabilitada;
 	}
@@ -133,15 +138,35 @@ public class SecurityConfig {
 		}
 	}
 
-	/** BCrypt: algoritmo de hash pensado para passwords (lento a proposito). */
+	/**
+	 * SUPERADMIN puede todo lo que puede un ADMIN: con esto los hasRole('ADMIN') de los
+	 * controllers lo dejan pasar sin tocarlos. La inversa no: hasRole('SUPERADMIN') sigue
+	 * cerrado para un ADMIN.
+	 *
+	 * static porque lo leen los interceptores de @PreAuthorize, que Spring arma antes que
+	 * esta clase; asi no hay que instanciar SecurityConfig (y sus filtros) para obtenerlo.
+	 * La misma jerarquia, para los chequeos a mano, esta en Rol.incluye.
+	 */
+	@Bean
+	static RoleHierarchy roleHierarchy() {
+		return RoleHierarchyImpl.withDefaultRolePrefix()
+				.role("SUPERADMIN").implies("ADMIN")
+				.build();
+	}
+
+	/**
+	 * Hashea con la funcion default (BCrypt, lento a proposito) y verifica cada clave con la
+	 * funcion que indica el prefijo de su hash: asi entran tambien los usuarios migrados de
+	 * otras empresas con su clave de siempre. Ver FuncionesHash.
+	 */
 	@Bean
 	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
+		return funcionesHash.passwordEncoder();
 	}
 
 	/**
 	 * Es quien valida email + password en el login: busca el usuario con
-	 * UserDetailsService y compara la password contra el hash BCrypt.
+	 * UserDetailsService y compara la password contra su hash.
 	 */
 	@Bean
 	public AuthenticationManager authenticationManager() {
@@ -152,6 +177,9 @@ public class SecurityConfig {
 	private DaoAuthenticationProvider authenticationProvider() {
 		DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
 		provider.setPasswordEncoder(passwordEncoder());
+		// Con un login correcto, si el hash no es de la funcion default (un migrado, o uno
+		// viejo sin prefijo) se re-hashea y se guarda: los hashes heredados se van solos.
+		provider.setUserDetailsPasswordService(userDetailsService);
 		return provider;
 	}
 

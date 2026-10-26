@@ -56,6 +56,18 @@ public class Bicicleta {
 		this.almacen = almacen;
 	}
 
+	/**
+	 * Alta por migracion: la empresa ya tenia la bici operando en la calle, asi que nace
+	 * anclada y DISPONIBLE en vez de pasar por el almacen. Ocupar el anclaje queda a
+	 * cargo de quien la crea, igual que en anclarEn.
+	 */
+	public static Bicicleta migradaEn(String codigo, Anclaje anclaje) {
+		Bicicleta bicicleta = new Bicicleta();
+		bicicleta.codigo = codigo;
+		bicicleta.anclarEn(anclaje);
+		return bicicleta;
+	}
+
 	public void retirarDeAnclaje() {
 		this.anclaje = null;
 		this.estado = EstadoBicicleta.EN_VIAJE;

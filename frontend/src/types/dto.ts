@@ -5,7 +5,7 @@
 
 // ---- usuario ----
 
-export type Rol = 'ADMIN' | 'CLIENTE';
+export type Rol = 'SUPERADMIN' | 'ADMIN' | 'CLIENTE';
 
 export interface UsuarioResponse {
 	id: number;
@@ -385,4 +385,49 @@ export interface CerrarViajeRequest {
 	fechaFin: string | null;
 	condonarExceso: boolean;
 	motivo: string;
+}
+
+// --- Migration Manager (solo SUPERADMIN) ---
+
+/** En el orden en que se importan. */
+export type ModuloMigracion = 'PLANES' | 'ESTACIONES' | 'BICICLETAS' | 'USUARIOS';
+
+/** Un problema del archivo. La ruta apunta al dato ("bicicletas[12].codigo"); "" es el archivo entero. */
+export interface ErrorMigracion {
+	ruta: string;
+	mensaje: string;
+}
+
+/** Respuesta de POST /api/migraciones/validar, y body del 422 de POST /api/migraciones. */
+export interface ReporteMigracion {
+	valido: boolean;
+	version: number | null;
+	empresa: string | null;
+	modulos: { modulo: ModuloMigracion; filas: number }[];
+	errores: ErrorMigracion[];
+	/** Errores que no entraron en la lista (el backend manda los primeros 200). */
+	erroresOmitidos: number;
+	advertencias: ErrorMigracion[];
+}
+
+export type EstadoMigracion = 'EXITOSA' | 'FALLIDA';
+
+export interface MigracionResponse {
+	id: number;
+	fecha: string;
+	superadmin: string;
+	nombreArchivo: string | null;
+	sha256: string;
+	empresa: string | null;
+	estado: EstadoMigracion;
+	planesCreados: number;
+	estacionesCreadas: number;
+	bicicletasCreadas: number;
+	usuariosCreados: number;
+	motivoFallo: string | null;
+}
+
+export interface ResultadoMigracion {
+	migracion: MigracionResponse;
+	advertencias: ErrorMigracion[];
 }

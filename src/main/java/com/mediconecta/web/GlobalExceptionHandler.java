@@ -9,6 +9,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 
 
@@ -26,6 +27,14 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(status).body(Map.of(
 				"status", status.value(),
 				"message", ex.getReason() != null ? ex.getReason() : "error"));
+	}
+
+	/** Archivo mas grande que spring.servlet.multipart.max-file-size (ej. una migracion). */
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<Map<String, Object>> manejarArchivoGrande(MaxUploadSizeExceededException ex) {
+		return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(Map.of(
+				"status", HttpStatus.CONTENT_TOO_LARGE.value(),
+				"message", "el archivo supera el tamano maximo permitido: dividilo en varios"));
 	}
 
 	/** Errores de @Valid en los DTO de entrada: se muestra el primero, alcanza para que el usuario entienda que corregir. */

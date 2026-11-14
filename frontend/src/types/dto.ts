@@ -28,6 +28,17 @@ export interface BloqueoCuentaResponse {
 	fechaDesbloqueo: string | null;
 }
 
+/** Alta desde el panel de admin (POST /api/usuarios). A diferencia del registro publico, lleva rol. */
+export interface UsuarioRequest {
+	nombre: string;
+	apellido: string;
+	email: string;
+	password: string;
+	dni?: string;
+	telefono?: string;
+	rol: Rol;
+}
+
 // ---- auth ----
 
 export interface LoginRequest {
@@ -239,6 +250,26 @@ export interface PagoResponse {
 	fechaCreacion: string;
 	fechaResolucion: string | null;
 	referenciaPasarela: string | null;
+}
+
+/** MERCADO_PAGO: checkout real. SIMULADA: el backend no tiene credenciales y "Pagar" confirma directo. */
+export type ProveedorPasarela = 'MERCADO_PAGO' | 'SIMULADA';
+
+export interface PasarelaResponse {
+	proveedor: ProveedorPasarela;
+}
+
+export interface CheckoutResponse {
+	pagoId: number;
+	preferenciaId: string;
+	urlCheckout: string;
+}
+
+export interface SincronizacionPagoResponse {
+	pago: PagoResponse;
+	/** Ultimo estado que reporta Mercado Pago (approved, rejected, in_process...). null = nunca se intento pagar. */
+	estadoMercadoPago: string | null;
+	detalleMercadoPago: string | null;
 }
 
 // ---- logistica ----

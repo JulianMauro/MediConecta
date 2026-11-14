@@ -110,6 +110,11 @@ services:
       # con Docker Desktop todos los celulares pueden llegar con la misma IP y 5
       # errores de tipeo de cualquiera bloquearian a todos.
       LOGIN_MAX_INTENTOS: ${LOGIN_MAX_INTENTOS:-5}
+      # Mercado Pago. Sin MP_ACCESS_TOKEN los pagos quedan en modo simulado.
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      MP_WEBHOOK_SECRET: ${MP_WEBHOOK_SECRET:-}
+      MP_NOTIFICATION_URL: ${MP_NOTIFICATION_URL:-}
+      MP_FRONTEND_URL: ${MP_FRONTEND_URL:-http://localhost}
     ports:
       # Solo esta PC (npm run dev, docker/datos-prueba.sh). La red entra por el frontend.
       - "127.0.0.1:8080:8080"

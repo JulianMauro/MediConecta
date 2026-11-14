@@ -41,6 +41,13 @@ target/
 .env
 .env.*
 !.env.example
+!.env.prod.example
 
 # Config local de Claude Code (herramienta, no parte de la app)
 .claude/
+
+# Credenciales del admin de prueba que genera seguridad/tests-seguridad.mjs
+seguridad/.credenciales-prueba.json
+
+# Backups de la base del servidor (docker/backup-db.sh)
+backups/

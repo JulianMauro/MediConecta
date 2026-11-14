@@ -6,6 +6,7 @@ import { BicicletasSection } from '../../components/admin/BicicletasSection';
 import { MembresiasSection } from '../../components/admin/MembresiasSection';
 import { MovimientosSection } from '../../components/admin/MovimientosSection';
 import { QrSection } from '../../components/admin/QrSection';
+import { UsuariosSection } from '../../components/admin/UsuariosSection';
 
 /**
  * Adaptadores entre las rutas del panel y las secciones, que no conocen el router.
@@ -38,4 +39,8 @@ export function AdminMembresias() {
 
 export function AdminQr() {
 	return <QrSection />;
+}
+
+export function AdminUsuarios() {
+	return <UsuariosSection />;
 }

@@ -1,0 +1,17 @@
+JUnit · ejecutado el 2026-10-19 con ./mvnw test (perfil h2, sin tocar la base de Docker): las clases de seguridad a las 14:47 y JmsConfigTest a las 14:57
+
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.13 s -- in com.mediconecta.seguridad.AltaDeAdminsTest
+  - elRegistroPublicoIgnoraElRolAdmin: OK
+  - unAdminCreaOtroAdminSoloConPasswordFuerte: OK
+  - unClienteNoPuedeCrearUsuarios: OK
+  - sinTokenNoSeCreanUsuarios: OK
+
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.717 s -- in com.mediconecta.seguridad.SeguridadEndurecimientoTest
+  - healthEsPublicoPeroSinDetalle: OK
+  - bloqueaElLoginTrasCincoIntentosFallidos: OK
+  - losEndpointsPrivadosSiguenPidiendoToken: OK
+  - otraIpNoQuedaAfectadaPorElBloqueoAjeno: OK
+
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.192 s -- in com.mediconecta.mensajeria.config.JmsConfigTest
+  - rechazaTiposFueraDeLosPaquetesDeMensajeria: OK
+  - idaYVueltaDevuelveElMismoMensajeYElBodyEsSoloJson: OK

@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Clase 11 · Grupo 3 · PeopleBikes · Matriz de seguridad</title>
+<style>
+	@page { size: A4; margin: 16mm 14mm 18mm; @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Segoe UI", sans-serif; color: #64748b; } @bottom-left { content: "Desarrollo de Aplicaciones II · Clase 11 · Grupo 3"; font: 8pt "Segoe UI", sans-serif; color: #64748b; } }
+	:root { --tinta: #0b1626; --suave: #475569; --linea: #d5dde6; --acento: #0d9488; --fondo: #f1f5f9; --ok: #15803d; --okf: #dcfce7; --parcial: #b45309; --parcialf: #fef3c7; --mal: #b91c1c; --malf: #fee2e2; }
+	* { box-sizing: border-box; }
+	body { margin: 0; font: 9.5pt/1.45 "Segoe UI", "Calibri", sans-serif; color: var(--tinta); background: #fff; }
+	h1 { font: 700 20pt/1.15 "Cambria", "Georgia", serif; margin: 0 0 4px; }
+	h2 { font: 700 13pt/1.2 "Cambria", "Georgia", serif; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--acento); }
+	h3 { font-size: 11pt; margin: 0; }
+	p { margin: 4px 0; }
+	.portada { border-left: 5px solid var(--acento); padding: 2px 0 2px 14px; margin-bottom: 14px; }
+	.portada .sub { font-size: 10pt; color: var(--suave); }
+	.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+	.kpi { background: var(--fondo); border-radius: 6px; padding: 8px 10px; }
+	.kpi b { display: block; font-size: 16pt; line-height: 1.1; }
+	.kpi span { font-size: 8.5pt; color: var(--suave); }
+	.nota { background: var(--fondo); border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+	ul { margin: 4px 0; padding-left: 18px; }
+	li { margin: 2px 0; }
+	table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+	th, td { border-bottom: 1px solid var(--linea); padding: 4px 6px; text-align: left; vertical-align: top; }
+	th { font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); background: var(--fondo); }
+	tr { break-inside: avoid; }
+	.matriz td { font-size: 8.5pt; }
+	.id { font-weight: 700; white-space: nowrap; color: var(--acento); }
+	.centro { text-align: center; }
+	.sub { font-size: 7.5pt; color: var(--suave); margin-top: 2px; }
+	.pill { display: inline-block; white-space: nowrap; font-size: 7.5pt; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+	.pill.ok { background: var(--okf); color: var(--ok); }
+	.pill.parcial { background: var(--parcialf); color: var(--parcial); }
+	.pill.mal { background: var(--malf); color: var(--mal); }
+	.criterio { border: 1px solid var(--linea); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+	.criterio header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+	.meta { font-size: 8.5pt; color: var(--suave); }
+	.gwt { background: var(--fondo); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+	.gwt b { color: var(--acento); }
+	.etiqueta { font-weight: 700; }
+	.hallazgo { border-left: 3px solid var(--parcial); padding-left: 8px; }
+	.observacion { border-left: 3px solid var(--suave); padding-left: 8px; }
+	.checks td { font-size: 8pt; }
+	.checks .marca { width: 16px; font-weight: 700; color: var(--ok); }
+	.checks tr.falla .marca { color: var(--mal); }
+	.checks tr.falla td { background: #fff7f7; }
+	.mono, pre { font-family: "Cascadia Mono", "Consolas", monospace; }
+	.mono { font-size: 7.5pt; word-break: break-word; }
+	pre { font-size: 7pt; line-height: 1.35; background: var(--fondo); border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+	.junit, .refs { font-size: 8.5pt; color: var(--suave); }
+	figure { margin: 8px 0; break-inside: avoid; }
+	figure img { width: 72%; border: 1px solid var(--linea); border-radius: 6px; display: block; }
+	figcaption { font-size: 8pt; color: var(--suave); margin-top: 3px; }
+	.salto { break-before: page; }
+	.anexo pre { font-size: 6.6pt; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+	<h1>Matriz de criterios de seguridad · PeopleBikes</h1>
+	<p class="sub">Desarrollo de Aplicaciones II · Clase 11 · Taller de seguridad de aplicaciones</p>
+	<p class="sub"><strong>Grupo 3:</strong> Agustín Pulido y Julián Mauro · Tests ejecutados el 19 de octubre de 2026, 2:55 p. m.</p>
+</div>
+
+<div class="kpis">
+	<div class="kpi"><b>10/10</b><span>criterios verificados con tests ejecutados (la consigna pide 3 o más)</span></div>
+	<div class="kpi"><b>6</b><span>cumplen: SEC-01, SEC-02, SEC-03, SEC-04, SEC-07, SEC-09</span></div>
+	<div class="kpi"><b>4</b><span>cumplen parcialmente: SEC-05, SEC-06, SEC-08, SEC-10</span></div>
+	<div class="kpi"><b>50/59</b><span>checks automáticos OK, más 10/10 tests JUnit</span></div>
+</div>
+
+<div class="nota">
+	<ul>
+		<li><strong>Distribución:</strong> 6 criterios web/API (SEC-01 a SEC-06), 2 de integración por mensajería JMS con ActiveMQ (SEC-07 y SEC-08; el sistema no usa SOAP) y 2 de datos sensibles (SEC-09 y SEC-10; no hay app mobile).</li>
+		<li><strong>Origen:</strong> "Ya hecho" marca la seguridad que existía antes del taller (diseño original y los commits "mejoras de seguridad" del 11 y 12/09). "No contemplado" marca lo que no habíamos pensado. En los dos casos se informa el resultado tal como salió del test, sin corregir nada antes de medir.</li>
+		<li><strong>Jira:</strong> el grupo no usa Jira. Cada criterio queda registrado en esta matriz con su ID SEC-xx, la etiqueta "seguridad" y un responsable.</li>
+		<li><strong>Verificación con IA:</strong> los tests los propuso y los ejecutó <strong>Claude Opus 5.5 con esfuerzo máximo</strong>, en lugar de Fable 5.1 como pedía la consigna. El veredicto de cada criterio sale del test ejecutado, no de la propuesta del modelo.</li>
+		
+	</ul>
+</div>
+
+<h2>Matriz</h2>
+<table class="matriz">
+	<thead><tr><th>ID</th><th>Criterio y referencias</th><th>Tipo</th><th>Origen</th><th>Responsable</th><th>Checks</th><th>Veredicto</th></tr></thead>
+	<tbody>
+<tr>
+		<td class="id">SEC-01</td>
+		<td><strong>Autenticación: sin token válido no se accede a la API</strong><div class="sub">OWASP Top 10:2025 A07 · API2:2023 · ASVS 5.0 V9 (tokens autocontenidos)</div></td>
+		<td>Web/API</td>
+		<td>Ya hecho</td>
+		<td>Agustín Pulido</td>
+		<td class="centro">9/9</td>
+		<td><span class="pill ok">CUMPLE</span></td>
+	</tr>
+<tr>
+		<td class="id">SEC-02</td>
+		<td><strong>Fuerza bruta: el login se bloquea tras N intentos fallidos por IP</strong><div class="sub">OWASP Top 10:2025 A07 · API4:2023 · ASVS 5.0 V6 (autenticación)</div></td>
+		<td>Web/API</td>
+		<td>Ya hecho</td>
+		<td>Julián Mauro</td>
+		<td class="centro">4/4</td>
+		<td><span class="pill ok">CUMPLE</span></td>
+	</tr>
+<tr>
+		<td class="id">SEC-03</td>
+		<td><strong>Funciones de admin (incluido crear admins) solo para ADMIN</strong><div class="sub">OWASP Top 10:2025 A01 · API5:2023 · API3:2023 (mass assignment) · ASVS 5.0 V8 (autorización)</div></td>
+		<td>Web/API</td>
+		<td>Ya hecho</td>
+		<td>Agustín Pulido</td>
+		<td class="centro">9/9</td>
+		<td><span class="pill ok">CUMPLE</span></td>
+	</tr>
+<tr>
+		<td class="id">SEC-04</td>
+		<td><strong>Un usuario no accede a datos ni pagos de otro (BOLA)</strong><div class="sub">OWASP Top 10:2025 A01 · API1:2023 (BOLA) · ASVS 5.0 V8</div></td>
+		<td>Web/API</td>
+		<td>Ya hecho</td>
+		<td>Julián Mauro</td>
+		<td class="centro">6/6</td>
+		<td><span class="pill ok">CUMPLE</span></td>
+	</tr>
+<tr>
+		<td class="id">SEC-05</td>
+		<td><strong>Headers de seguridad en las respuestas HTTP</strong><div class="sub">OWASP Top 10:2025 A02 · API8:2023 · ASVS 5.0 V3 (seguridad del frontend web)</div></td>
+		<td>Web/API</td>
+		<td>Ya hecho en la API · nginx no contemplado</td>
+		<td>Agustín Pulido</td>
+		<td class="centro">1/4</td>
+		<td><span class="pill parcial">CUMPLE PARCIAL</span></td>
+	</tr>
+<tr>
+		<td class="id">SEC-06</td>
+		<td><strong>Errores sin detalles internos y en formato RFC 9457</strong><div class="sub">OWASP Top 10:2025 A10 · ASVS 5.0 V16 (manejo de errores) · RFC 9457</div></td>
+		<td>Web/API</td>
+		<td>Ya hecho: ocultar detalles · RFC 9457 no contemplado</td>
+		<td>Julián Mauro</td>
+		<td class="centro">4/8</td>
+		<td><span class="pill parcial">CUMPLE PARCIAL</span></td>
+	</tr>
+<tr>
+		<td class="id">SEC-07</td>
+		<td><strong>Chat P2P (mensajería): solo leen y escriben los participantes</strong><div class="sub">OWASP Top 10:2025 A01 · API1:2023 · ASVS 5.0 V8</div></td>
+		<td>Integración (mensajería JMS)</td>
+		<td>Ya hecho</td>
+		<td>Agustín Pulido</td>
+		<td class="centro">6/6</td>
+		<td><span class="pill ok">CUMPLE</span></td>
+	</tr>
+<tr>
+		<td class="id">SEC-08</td>
+		<td><strong>Mensajes JMS ajenos o malformados se descartan sin afectar al consumidor</strong><div class="sub">OWASP Top 10:2025 A08 (deserialización insegura) y A02 (credenciales por defecto) · ASVS 5.0 V1 (deserialización segura) y V13 (configuración)</div></td>
+		<td>Integración (mensajería JMS)</td>
+		<td>Ya hecho: paquetes confiables · credenciales del broker no contempladas</td>
+		<td>Julián Mauro</td>
+		<td class="centro">3/4</td>
+		<td><span class="pill parcial">CUMPLE PARCIAL</span></td>
+	</tr>
+<tr>
+		<td class="id">SEC-09</td>
+		<td><strong>Contraseñas con hash BCrypt y nunca en las respuestas</strong><div class="sub">OWASP Top 10:2025 A04 · ASVS 5.0 V11 (criptografía) · Ley 25.326, art. 9</div></td>
+		<td>Datos sensibles</td>
+		<td>Ya hecho</td>
+		<td>Agustín Pulido</td>
+		<td class="centro">6/6</td>
+		<td><span class="pill ok">CUMPLE</span></td>
+	</tr>
+<tr>
+		<td class="id">SEC-10</td>
+		<td><strong>Datos personales y contraseñas no quedan en los logs</strong><div class="sub">OWASP Top 10:2025 A09 · ASVS 5.0 V16 y V14 (protección de datos) · Ley 25.326, arts. 9 y 10</div></td>
+		<td>Datos sensibles</td>
+		<td>No contemplado</td>
+		<td>Julián Mauro</td>
+		<td class="centro">2/3</td>
+		<td><span class="pill parcial">CUMPLE PARCIAL</span></td>
+	</tr>
+	</tbody>
+</table>
+
+<h2>Qué se hizo</h2>
+<ul>
+	<li><strong>Panel de Usuarios (nuevo).</strong> Sección "Cuentas → Usuarios" en el panel de administración. Lista las cuentas y permite crear clientes y admins. Solo entra un ADMIN: la ruta está protegida en el front y <code>POST /api/usuarios</code> exige el rol ADMIN en el backend. Para crear un admin se pide una contraseña de 12 caracteres o más, con letras y números, validada en el front y en el backend, con confirmación. La contraseña no queda en el formulario al cerrarlo, y cada alta se registra en el log de auditoría con el id de quién la hizo, sin emails ni contraseñas.</li>
+	<li><strong>Tests automáticos contra la app en Docker</strong> (<code>seguridad/tests-seguridad.mjs</code>): 59 checks sobre los 10 criterios. Entran por nginx con HTTPS como un usuario real, salvo la fuerza bruta (backend directo con una IP falsa), la mensajería (API REST de ActiveMQ) y la base y los logs (<code>docker exec</code> / <code>docker logs</code>).</li>
+	<li><strong>Tests JUnit:</strong> 4 nuevos (<code>AltaDeAdminsTest</code>) y 6 que ya existían (<code>SeguridadEndurecimientoTest</code> y <code>JmsConfigTest</code>). Pasan los 10.</li>
+	<li><strong>Datos de prueba:</strong> las cuentas que crearon los tests (emails <code>sec-*@grupo3.test</code>) se dieron de baja al terminar. En <code>ActiveMQ.DLQ</code> quedan los mensajes inválidos publicados por SEC-08, como evidencia.</li>
+	<li><strong>Evidencia completa:</strong> <code>seguridad/evidencias/</code>, con la salida del script (anexo B), el resumen JUnit (anexo A), <code>resultados.json</code> y las capturas del panel.</li>
+</ul>
+
+<h2 class="salto">Detalle por criterio</h2>
+<section class="criterio">
+		<header>
+			<h3><span class="id">SEC-01</span> Autenticación: sin token válido no se accede a la API</h3>
+			<span class="pill ok">CUMPLE</span>
+		</header>
+		<p class="meta">Web/API · <strong>Ya hecho</strong> — Filtro JWT y respuesta 401 de SecurityConfig, desde el diseño original. · Responsable: Agustín Pulido · Etiqueta: seguridad</p>
+		<div class="gwt">
+			<p><b>Dado</b> un endpoint privado de la API (/api/viajes, /api/auth/me, /api/usuarios),</p>
+			<p><b>Cuando</b> el request llega sin token, con la firma alterada, con alg &quot;none&quot;, firmado con otra clave, vencido o con el refresh token en lugar del access token,</p>
+			<p><b>Entonces</b> la API responde 401 sin devolver datos. Un token de cliente con el claim rol=ADMIN tampoco da permisos, porque el rol se lee de la base (403).</p>
+		</div>
+		<p><span class="etiqueta">Cómo se probó.</span> Script contra nginx (https://localhost). Los tokens alterados se arman en el test. Como control, un token re-firmado con la clave real y vigente da 200: eso confirma que el armado del test es correcto.</p>
+		
+		
+		<table class="checks">
+			<thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+			<tbody><tr class="">
+			<td class="marca">✔</td>
+			<td>GET /api/viajes sin token</td>
+			<td>401</td>
+			<td class="mono">401</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Token de A con la firma alterada</td>
+			<td>401</td>
+			<td class="mono">401</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Token con alg &quot;none&quot; (sin firma)</td>
+			<td>401</td>
+			<td class="mono">401</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Token firmado con otra clave</td>
+			<td>401</td>
+			<td class="mono">401</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Refresh token usado como access token</td>
+			<td>401</td>
+			<td class="mono">401</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Control: token re-firmado con la clave real y vigente</td>
+			<td>200</td>
+			<td class="mono">200<div class="sub">valida que el armado de tokens del test es correcto</div></td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Token con firma válida pero vencido</td>
+			<td>401</td>
+			<td class="mono">401</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Token con firma válida y claim rol=ADMIN de un CLIENTE</td>
+			<td>403</td>
+			<td class="mono">403<div class="sub">el rol se lee de la base, no del token</div></td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Control: token legítimo de A</td>
+			<td>200</td>
+			<td class="mono">200</td>
+		</tr></tbody>
+		</table>
+		<p class="junit"><span class="etiqueta">JUnit (OK):</span> SeguridadEndurecimientoTest · losEndpointsPrivadosSiguenPidiendoToken</p>
+		
+		
+		<p class="refs"><span class="etiqueta">Referencias:</span> OWASP Top 10:2025 A07 · API2:2023 · ASVS 5.0 V9 (tokens autocontenidos)</p>
+	</section>
+<section class="criterio">
+		<header>
+			<h3><span class="id">SEC-02</span> Fuerza bruta: el login se bloquea tras N intentos fallidos por IP</h3>
+			<span class="pill ok">CUMPLE</span>
+		</header>
+		<p class="meta">Web/API · <strong>Ya hecho</strong> — LoginRateLimitFilter (commit &quot;mejoras de seguridad&quot;, 11/09). · Responsable: Julián Mauro · Etiqueta: seguridad</p>
+		<div class="gwt">
+			<p><b>Dado</b> el endpoint público de login,</p>
+			<p><b>Cuando</b> una misma IP falla el login LOGIN_MAX_INTENTOS veces (50 en el Docker de la clase, 5 por defecto),</p>
+			<p><b>Entonces</b> el intento siguiente responde 429 con Retry-After sin llegar a validar credenciales, y las demás IPs siguen pudiendo entrar.</p>
+		</div>
+		<p><span class="etiqueta">Cómo se probó.</span> Directo al backend (127.0.0.1:8080) con una IP de documentación en X-Forwarded-For, para que el bloqueo no caiga sobre la IP real, que con Docker Desktop es la misma para toda la clase. Después se repite por nginx para ver que ese header no se puede falsificar desde afuera.</p>
+		
+		<p class="observacion"><span class="etiqueta">Observación.</span> El puerto 8080 directo confía en X-Forwarded-For: con IPs falsas rotativas se podría esquivar el límite. Hoy no es explotable desde la red porque ese puerto solo escucha en 127.0.0.1, y nginx pisa el header (lo confirma el último check).</p>
+		<table class="checks">
+			<thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+			<tbody><tr class="">
+			<td class="marca">✔</td>
+			<td>50 logins fallidos desde 203.0.113.75 (LOGIN_MAX_INTENTOS=50)</td>
+			<td>50 × 401</td>
+			<td class="mono">50 × 401</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Intento 51 desde la misma IP</td>
+			<td>429 con Retry-After</td>
+			<td class="mono">429, Retry-After: 899</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Otra IP no queda bloqueada por el bloqueo ajeno</td>
+			<td>401</td>
+			<td class="mono">401</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Por nginx, mandar X-Forwarded-For con otra IP no cambia la IP que ve el backend</td>
+			<td>401 (nginx pisa el header)</td>
+			<td class="mono">401<div class="sub">el puerto 8080 directo sí confía en el header, pero solo escucha en 127.0.0.1</div></td>
+		</tr></tbody>
+		</table>
+		<p class="junit"><span class="etiqueta">JUnit (OK):</span> SeguridadEndurecimientoTest · bloqueaElLoginTrasCincoIntentosFallidos · SeguridadEndurecimientoTest · otraIpNoQuedaAfectadaPorElBloqueoAjeno</p>
+		
+		
+		<p class="refs"><span class="etiqueta">Referencias:</span> OWASP Top 10:2025 A07 · API4:2023 · ASVS 5.0 V6 (autenticación)</p>
+	</section>
+<section class="criterio">
+		<header>
+			<h3><span class="id">SEC-03</span> Funciones de admin (incluido crear admins) solo para ADMIN</h3>
+			<span class="pill ok">CUMPLE</span>
+		</header>
+		<p class="meta">Web/API · <strong>Ya hecho</strong> — @PreAuthorize por rol. Hoy se agregó el panel de Usuarios: alta de clientes y admins solo para ADMIN, password fuerte para admins y auditoría. · Responsable: Agustín Pulido · Etiqueta: seguridad</p>
+		<div class="gwt">
+			<p><b>Dado</b> un usuario CLIENTE o un request sin sesión,</p>
+			<p><b>Cuando</b> intenta usar funciones de admin (listar usuarios, tomar tickets, crear un usuario con rol ADMIN) o se registra mandando &quot;rol&quot;:&quot;ADMIN&quot;,</p>
+			<p><b>Entonces</b> recibe 403 (401 sin sesión) y el registro público crea siempre un CLIENTE. Solo un ADMIN crea otro ADMIN, con contraseña de 12 caracteres o más con letras y números, y el alta queda en el log de auditoría (solo ids).</p>
+		</div>
+		<p><span class="etiqueta">Cómo se probó.</span> Script contra nginx + 4 tests JUnit nuevos + prueba manual del panel en el navegador: el formulario no deja crear un admin con contraseña débil, el alta funciona y queda auditada, y un cliente que entra a /admin/usuarios vuelve al inicio.</p>
+		
+		
+		<table class="checks">
+			<thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+			<tbody><tr class="">
+			<td class="marca">✔</td>
+			<td>Cliente: GET /api/usuarios (listado de todos)</td>
+			<td>403</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Cliente: PATCH /api/tickets/{id}/tomar (función de soporte)</td>
+			<td>403</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Cliente: POST /api/usuarios con rol ADMIN</td>
+			<td>403</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Sin sesión: POST /api/usuarios con rol ADMIN</td>
+			<td>401</td>
+			<td class="mono">401</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Registro público mandando &quot;rol&quot;:&quot;ADMIN&quot; (mass assignment)</td>
+			<td>CLIENTE</td>
+			<td class="mono">CLIENTE</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Admin crea un admin con password débil (8 caracteres)</td>
+			<td>400</td>
+			<td class="mono">400<div class="sub">la password de un admin debe tener al menos 12 caracteres, con letras y numeros</div></td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Admin crea un admin con password fuerte</td>
+			<td>201, rol ADMIN, sin password en la respuesta</td>
+			<td class="mono">201, rol ADMIN, sin password</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Control: el admin nuevo entra al listado de usuarios</td>
+			<td>200</td>
+			<td class="mono">200</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>El alta del admin queda auditada en el log (quién creó a quién)</td>
+			<td>línea de auditoría</td>
+			<td class="mono">auditoria: el admin 1 creo el usuario 10 con rol ADMIN</td>
+		</tr></tbody>
+		</table>
+		<p class="junit"><span class="etiqueta">JUnit (OK):</span> AltaDeAdminsTest · elRegistroPublicoIgnoraElRolAdmin · AltaDeAdminsTest · unClienteNoPuedeCrearUsuarios · AltaDeAdminsTest · sinTokenNoSeCreanUsuarios · AltaDeAdminsTest · unAdminCreaOtroAdminSoloConPasswordFuerte</p>
+		
+		<figure>
+			<img src="evidencias/panel-usuarios.jpg" alt="Panel de admin → Usuarios. El usuario &quot;Prueba Seguridad INTRUSO&quot;, que se registró mandando &quot;rol&quot;:&quot;ADMIN&quot;, quedó como Cliente.">
+			<figcaption>Panel de admin → Usuarios. El usuario &quot;Prueba Seguridad INTRUSO&quot;, que se registró mandando &quot;rol&quot;:&quot;ADMIN&quot;, quedó como Cliente.</figcaption>
+		</figure>
+<figure>
+			<img src="evidencias/panel-admin-password-debil.jpg" alt="Alta de un admin con una contraseña de 9 caracteres: el formulario avisa y deshabilita el botón. El backend también la rechaza (400).">
+			<figcaption>Alta de un admin con una contraseña de 9 caracteres: el formulario avisa y deshabilita el botón. El backend también la rechaza (400).</figcaption>
+		</figure>
+		<p class="refs"><span class="etiqueta">Referencias:</span> OWASP Top 10:2025 A01 · API5:2023 · API3:2023 (mass assignment) · ASVS 5.0 V8 (autorización)</p>
+	</section>
+<section class="criterio">
+		<header>
+			<h3><span class="id">SEC-04</span> Un usuario no accede a datos ni pagos de otro (BOLA)</h3>
+			<span class="pill ok">CUMPLE</span>
+		</header>
+		<p class="meta">Web/API · <strong>Ya hecho</strong> — Control de propiedad en UsuarioService y PagoService. · Responsable: Julián Mauro · Etiqueta: seguridad</p>
+		<div class="gwt">
+			<p><b>Dado</b> dos clientes, A y B,</p>
+			<p><b>Cuando</b> A pide por id los datos o el pago de B, intenta operar ese pago o pide un id que no existe,</p>
+			<p><b>Entonces</b> la API responde 403 en todos los casos (también con ids inexistentes, para no permitir enumerar qué ids existen), y los listados solo traen recursos propios.</p>
+		</div>
+		<p><span class="etiqueta">Cómo se probó.</span> Script contra nginx: B contrata un plan para tener un pago propio y A intenta leerlo y rechazarlo.</p>
+		
+		
+		<table class="checks">
+			<thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+			<tbody><tr class="">
+			<td class="marca">✔</td>
+			<td>A pide los datos de B (GET /api/usuarios/{idB})</td>
+			<td>403</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>A pide un id que no existe</td>
+			<td>403 (igual que uno ajeno: no permite enumerar)</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>A pide el pago de B (GET /api/pagos/{id})</td>
+			<td>403</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>A intenta rechazar el pago de B</td>
+			<td>403</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Control: B ve su propio pago</td>
+			<td>200</td>
+			<td class="mono">200</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>El listado de tickets de B no incluye tickets de otros</td>
+			<td>0 ajenos</td>
+			<td class="mono">0 ajenos</td>
+		</tr></tbody>
+		</table>
+		
+		
+		
+		<p class="refs"><span class="etiqueta">Referencias:</span> OWASP Top 10:2025 A01 · API1:2023 (BOLA) · ASVS 5.0 V8</p>
+	</section>
+<section class="criterio">
+		<header>
+			<h3><span class="id">SEC-05</span> Headers de seguridad en las respuestas HTTP</h3>
+			<span class="pill parcial">CUMPLE PARCIAL</span>
+		</header>
+		<p class="meta">Web/API · <strong>Ya hecho en la API · nginx no contemplado</strong> — Los headers los arma SecurityConfig. Para el front que sirve nginx no se había pensado nada. · Responsable: Agustín Pulido · Etiqueta: seguridad</p>
+		<div class="gwt">
+			<p><b>Dado</b> cualquier respuesta que recibe el navegador, de la API o del front,</p>
+			<p><b>Cuando</b> se inspeccionan los headers de la respuesta,</p>
+			<p><b>Entonces</b> incluyen HSTS, CSP, X-Frame-Options, X-Content-Type-Options y Referrer-Policy, el servidor no publica su versión y HTTP redirige a HTTPS.</p>
+		</div>
+		<p><span class="etiqueta">Cómo se probó.</span> Script: GET a https://localhost/api/ping y a https://localhost/, y GET por http://localhost (puerto 80).</p>
+		<p class="hallazgo"><span class="etiqueta">Resultado.</span> La API manda 4 de los 5 headers. Falta HSTS porque nginx le habla al backend por HTTP y Spring solo agrega HSTS en requests seguros. El index.html del front no manda ninguno de los 5. El puerto 80 sirve la app por HTTP sin redirigir a HTTPS. nginx no publica su versión (OK).</p>
+		
+		<table class="checks">
+			<thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+			<tbody><tr class="falla">
+			<td class="marca">✘</td>
+			<td>Respuesta de la API (/api/ping, vía nginx)</td>
+			<td>los 5 headers presentes</td>
+			<td class="mono">faltan: strict-transport-security</td>
+		</tr>
+<tr class="falla">
+			<td class="marca">✘</td>
+			<td>Página del front (index.html servido por nginx)</td>
+			<td>los 5 headers presentes</td>
+			<td class="mono">faltan: strict-transport-security, content-security-policy, x-frame-options, x-content-type-options, referrer-policy</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>nginx no publica su versión (header Server)</td>
+			<td>nginx sin versión</td>
+			<td class="mono">nginx</td>
+		</tr>
+<tr class="falla">
+			<td class="marca">✘</td>
+			<td>Por HTTP (puerto 80) se redirige a HTTPS</td>
+			<td>301/308 a https</td>
+			<td class="mono">200</td>
+		</tr></tbody>
+		</table>
+		
+		
+		
+		<p class="refs"><span class="etiqueta">Referencias:</span> OWASP Top 10:2025 A02 · API8:2023 · ASVS 5.0 V3 (seguridad del frontend web)</p>
+	</section>
+<section class="criterio">
+		<header>
+			<h3><span class="id">SEC-06</span> Errores sin detalles internos y en formato RFC 9457</h3>
+			<span class="pill parcial">CUMPLE PARCIAL</span>
+		</header>
+		<p class="meta">Web/API · <strong>Ya hecho: ocultar detalles · RFC 9457 no contemplado</strong> — GlobalExceptionHandler y server.error.include-stacktrace=never en producción. · Responsable: Julián Mauro · Etiqueta: seguridad</p>
+		<div class="gwt">
+			<p><b>Dado</b> un request inválido: JSON mal formado, id con formato inválido, recurso inexistente o validación fallida,</p>
+			<p><b>Cuando</b> la API responde con error,</p>
+			<p><b>Entonces</b> la respuesta no expone stack traces ni nombres de clases y usa el formato Problem Details (application/problem+json con type, title, status y detail).</p>
+		</div>
+		<p><span class="etiqueta">Cómo se probó.</span> Script contra nginx con los cuatro tipos de error.</p>
+		<p class="hallazgo"><span class="etiqueta">Resultado.</span> Ningún error filtra detalles internos (4/4). Ninguno usa RFC 9457 (0/4): responden application/json y además con dos formatos distintos, {status, message} para los errores propios y {timestamp, status, error, path} para los de Spring.</p>
+		
+		<table class="checks">
+			<thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+			<tbody><tr class="">
+			<td class="marca">✔</td>
+			<td>JSON mal formado en el login: sin stack trace ni clases internas</td>
+			<td>sin detalles internos</td>
+			<td class="mono">400 {&quot;timestamp&quot;:&quot;2026-10-19T17:55:10.443Z&quot;,&quot;status&quot;:400,&quot;error&quot;:&quot;Bad Request&quot;,&quot;path&quot;:&quot;/api/auth/login&quot;}</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Id con formato inválido (GET /api/usuarios/abc, admin): sin stack trace ni clases internas</td>
+			<td>sin detalles internos</td>
+			<td class="mono">400 {&quot;timestamp&quot;:&quot;2026-10-19T17:55:10.454Z&quot;,&quot;status&quot;:400,&quot;error&quot;:&quot;Bad Request&quot;,&quot;path&quot;:&quot;/api/usuarios/abc&quot;}</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Recurso inexistente (GET /api/usuarios/999999999, admin): sin stack trace ni clases internas</td>
+			<td>sin detalles internos</td>
+			<td class="mono">404 {&quot;message&quot;:&quot;usuario no encontrado&quot;,&quot;status&quot;:404}</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Validación fallida (registro sin email): sin stack trace ni clases internas</td>
+			<td>sin detalles internos</td>
+			<td class="mono">400 {&quot;message&quot;:&quot;el email es obligatorio&quot;,&quot;status&quot;:400}</td>
+		</tr>
+<tr class="falla">
+			<td class="marca">✘</td>
+			<td>JSON mal formado en el login: formato Problem Details (RFC 9457)</td>
+			<td>application/problem+json con type/title/status/detail</td>
+			<td class="mono">application/json, faltan type/title/detail</td>
+		</tr>
+<tr class="falla">
+			<td class="marca">✘</td>
+			<td>Id con formato inválido (GET /api/usuarios/abc, admin): formato Problem Details (RFC 9457)</td>
+			<td>application/problem+json con type/title/status/detail</td>
+			<td class="mono">application/json, faltan type/title/detail</td>
+		</tr>
+<tr class="falla">
+			<td class="marca">✘</td>
+			<td>Recurso inexistente (GET /api/usuarios/999999999, admin): formato Problem Details (RFC 9457)</td>
+			<td>application/problem+json con type/title/status/detail</td>
+			<td class="mono">application/json, faltan type/title/detail</td>
+		</tr>
+<tr class="falla">
+			<td class="marca">✘</td>
+			<td>Validación fallida (registro sin email): formato Problem Details (RFC 9457)</td>
+			<td>application/problem+json con type/title/status/detail</td>
+			<td class="mono">application/json, faltan type/title/detail</td>
+		</tr></tbody>
+		</table>
+		
+		
+		
+		<p class="refs"><span class="etiqueta">Referencias:</span> OWASP Top 10:2025 A10 · ASVS 5.0 V16 (manejo de errores) · RFC 9457</p>
+	</section>
+<section class="criterio">
+		<header>
+			<h3><span class="id">SEC-07</span> Chat P2P (mensajería): solo leen y escriben los participantes</h3>
+			<span class="pill ok">CUMPLE</span>
+		</header>
+		<p class="meta">Integración (mensajería JMS) · <strong>Ya hecho</strong> — ChatService.validarParticipante, antes de leer o publicar en la cola chat.p2p. · Responsable: Agustín Pulido · Etiqueta: seguridad</p>
+		<div class="gwt">
+			<p><b>Dado</b> un ticket de soporte con el chat abierto entre el cliente A y el admin que lo tomó,</p>
+			<p><b>Cuando</b> otro cliente (B) o un admin que no tomó el ticket intenta leer el historial, consumir los mensajes nuevos de la cola chat.p2p o escribir,</p>
+			<p><b>Entonces</b> recibe 403: solo los dos participantes acceden al chat.</p>
+		</div>
+		<p><span class="etiqueta">Cómo se probó.</span> Script contra nginx: el admin toma el ticket de A, A escribe y después B y un segundo admin prueban entrar.</p>
+		
+		
+		<table class="checks">
+			<thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+			<tbody><tr class="">
+			<td class="marca">✔</td>
+			<td>B lee el historial del chat de A</td>
+			<td>403</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>B consume los mensajes nuevos (cola chat.p2p) del chat de A</td>
+			<td>403</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>B escribe en el chat de A</td>
+			<td>403</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Un admin que NO tomó el ticket lee el chat</td>
+			<td>403</td>
+			<td class="mono">403</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Control: A lee su propio chat</td>
+			<td>200</td>
+			<td class="mono">200</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Control: el admin asignado lee el chat</td>
+			<td>200</td>
+			<td class="mono">200</td>
+		</tr></tbody>
+		</table>
+		
+		
+		
+		<p class="refs"><span class="etiqueta">Referencias:</span> OWASP Top 10:2025 A01 · API1:2023 · ASVS 5.0 V8</p>
+	</section>
+<section class="criterio">
+		<header>
+			<h3><span class="id">SEC-08</span> Mensajes JMS ajenos o malformados se descartan sin afectar al consumidor</h3>
+			<span class="pill parcial">CUMPLE PARCIAL</span>
+		</header>
+		<p class="meta">Integración (mensajería JMS) · <strong>Ya hecho: paquetes confiables · credenciales del broker no contempladas</strong> — setTrustedPackages en JmsConfig. · Responsable: Julián Mauro · Etiqueta: seguridad</p>
+		<div class="gwt">
+			<p><b>Dado</b> el consumidor de la cola tickets.nuevos,</p>
+			<p><b>Cuando</b> llega un mensaje con un tipo fuera de los paquetes confiables, con JSON mal formado o sin la propiedad _tipo,</p>
+			<p><b>Entonces</b> el mensaje no se deserializa y termina en la cola de errores (ActiveMQ.DLQ) después de los reintentos, el consumidor sigue activo y los mensajes legítimos se siguen procesando. Además, el broker no acepta credenciales por defecto.</p>
+		</div>
+		<p><span class="etiqueta">Cómo se probó.</span> Se publicaron los 3 mensajes en tickets.nuevos por la API REST de ActiveMQ (127.0.0.1:8161) y se midieron las colas antes y después. Después se creó un ticket legítimo y se verificó en la base que se procesó.</p>
+		<p class="hallazgo"><span class="etiqueta">Resultado.</span> Los 3 mensajes terminaron en la DLQ sin afectar al consumidor. Pero la consola y la API REST de ActiveMQ aceptan admin/admin: el .env no define ACTIVEMQ_USER/ACTIVEMQ_PASSWORD y ValidacionSecretosConfig no revisa esa contraseña. Lo mitiga que el broker solo escucha en 127.0.0.1.</p>
+		
+		<table class="checks">
+			<thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+			<tbody><tr class="">
+			<td class="marca">✔</td>
+			<td>Los 3 mensajes inválidos terminan en la cola de errores (ActiveMQ.DLQ)</td>
+			<td>DLQ +3</td>
+			<td class="mono">DLQ 3 → 6</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>El consumidor de tickets.nuevos sigue conectado</td>
+			<td>≥ 1 consumidor</td>
+			<td class="mono">1</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Control: un ticket legítimo posterior se procesa igual</td>
+			<td>fecha_notificacion_admin cargada</td>
+			<td class="mono">cargada</td>
+		</tr>
+<tr class="falla">
+			<td class="marca">✘</td>
+			<td>La consola/API del broker no acepta las credenciales por defecto (admin/admin)</td>
+			<td>rechaza admin/admin</td>
+			<td class="mono">acepta admin/admin (expuesto solo en 127.0.0.1)</td>
+		</tr></tbody>
+		</table>
+		<p class="junit"><span class="etiqueta">JUnit (OK):</span> JmsConfigTest · rechazaTiposFueraDeLosPaquetesDeMensajeria</p>
+		<p class="etiqueta">Extracto del log del backend</p><pre>The class 'java.util.ArrayList' is not in the trusted packages: [com.mediconecta.modulos.tickets.messaging, com.mediconecta.modulos.chatP2P.messaging]
+Could not find type id property [_tipo] on message [ID:036a4229a4a4-40203-1792427958673-4:6:1:1:1] from destination [queue://tickets.nuevos]</pre>
+		
+		<p class="refs"><span class="etiqueta">Referencias:</span> OWASP Top 10:2025 A08 (deserialización insegura) y A02 (credenciales por defecto) · ASVS 5.0 V1 (deserialización segura) y V13 (configuración)</p>
+	</section>
+<section class="criterio">
+		<header>
+			<h3><span class="id">SEC-09</span> Contraseñas con hash BCrypt y nunca en las respuestas</h3>
+			<span class="pill ok">CUMPLE</span>
+		</header>
+		<p class="meta">Datos sensibles · <strong>Ya hecho</strong> — BCryptPasswordEncoder y UsuarioResponse sin campo password. · Responsable: Agustín Pulido · Etiqueta: seguridad</p>
+		<div class="gwt">
+			<p><b>Dado</b> cualquier usuario del sistema,</p>
+			<p><b>Cuando</b> se guarda su contraseña o se consultan sus datos por la API,</p>
+			<p><b>Entonces</b> en la base solo queda un hash BCrypt ($2a$, 60 caracteres), ningún usuario tiene la contraseña sin hashear y ninguna respuesta (registro, /me, listado de admin) incluye la contraseña ni el hash.</p>
+		</div>
+		<p><span class="etiqueta">Cómo se probó.</span> Consulta a PostgreSQL con docker exec + psql (solo el prefijo y el largo del hash, nunca el hash completo) y revisión de las respuestas de la API.</p>
+		
+		
+		<table class="checks">
+			<thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+			<tbody><tr class="">
+			<td class="marca">✔</td>
+			<td>Las contraseñas de los usuarios de prueba están en BCrypt</td>
+			<td>$2a$ / 60 caracteres</td>
+			<td class="mono">$2a$|60|8</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Ningún usuario de la base tiene la contraseña sin hashear</td>
+			<td>0</td>
+			<td class="mono">0</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>La contraseña de A no está en texto plano en la base</td>
+			<td>0</td>
+			<td class="mono">0</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>GET /api/auth/me no devuelve la contraseña</td>
+			<td>sin campo password/hash</td>
+			<td class="mono">sin campo</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>GET /api/usuarios (admin) no devuelve contraseñas</td>
+			<td>sin campo password/hash</td>
+			<td class="mono">sin campo</td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>La respuesta del registro no devuelve la contraseña</td>
+			<td>sin campo password/hash</td>
+			<td class="mono">sin campo</td>
+		</tr></tbody>
+		</table>
+		
+		
+		
+		<p class="refs"><span class="etiqueta">Referencias:</span> OWASP Top 10:2025 A04 · ASVS 5.0 V11 (criptografía) · Ley 25.326, art. 9</p>
+	</section>
+<section class="criterio">
+		<header>
+			<h3><span class="id">SEC-10</span> Datos personales y contraseñas no quedan en los logs</h3>
+			<span class="pill parcial">CUMPLE PARCIAL</span>
+		</header>
+		<p class="meta">Datos sensibles · <strong>No contemplado</strong> — No lo habíamos pensado. La auditoría de altas que se agregó hoy registra solo ids. · Responsable: Julián Mauro · Etiqueta: seguridad</p>
+		<div class="gwt">
+			<p><b>Dado</b> el uso normal de la app: registro, login correcto y fallido, tickets, chat y alta de admins,</p>
+			<p><b>Cuando</b> se revisan los logs del backend (docker logs),</p>
+			<p><b>Entonces</b> no aparece ninguna contraseña, ningún token ni datos personales (emails) de los usuarios.</p>
+		</div>
+		<p><span class="etiqueta">Cómo se probó.</span> Al terminar los demás tests se buscaron en los logs del backend, desde el inicio de la corrida, las contraseñas usadas (válidas, débiles y erróneas), los tokens y los emails de los usuarios de prueba.</p>
+		<p class="hallazgo"><span class="etiqueta">Resultado.</span> Ninguna contraseña ni token aparece en los logs. El email del cliente A sí aparece, porque TicketListener loguea completo el motivo del ticket, que es texto libre, y el test escribió el email ahí, como haría un usuario real (&quot;escríbanme a …&quot;).</p>
+		
+		<table class="checks">
+			<thead><tr><th></th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+			<tbody><tr class="">
+			<td class="marca">✔</td>
+			<td>Ninguna contraseña (válida, débil o errónea) aparece en los logs</td>
+			<td>0 líneas</td>
+			<td class="mono">0 líneas</td>
+		</tr>
+<tr class="falla">
+			<td class="marca">✘</td>
+			<td>Ningún email de usuario aparece en los logs</td>
+			<td>0 líneas</td>
+			<td class="mono">1 líneas<div class="sub">el email llega al log dentro del texto libre del ticket (TicketListener loguea el motivo)</div></td>
+		</tr>
+<tr class="">
+			<td class="marca">✔</td>
+			<td>Ningún token JWT aparece en los logs</td>
+			<td>0 líneas</td>
+			<td class="mono">0 líneas</td>
+		</tr></tbody>
+		</table>
+		
+		<p class="etiqueta">Extracto del log del backend</p><pre>2026-10-19T17:55:09.227Z  INFO 1 --- [mediconecta] [ntContainer#0-1] c.m.m.tickets.messaging.TicketListener   : ticket #4 notificado a los admins (usuario 7, motivo: No puedo anclar la bici en Congreso, escribanme a &lt;ema</pre>
+		
+		<p class="refs"><span class="etiqueta">Referencias:</span> OWASP Top 10:2025 A09 · ASVS 5.0 V16 y V14 (protección de datos) · Ley 25.326, arts. 9 y 10</p>
+	</section>
+
+<div class="anexo salto">
+	<h2>Anexo A · Tests JUnit</h2>
+	<pre>JUnit · ejecutado el 2026-10-19 con ./mvnw test (perfil h2, sin tocar la base de Docker): las clases de seguridad a las 14:47 y JmsConfigTest a las 14:57
+
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.13 s -- in com.mediconecta.seguridad.AltaDeAdminsTest
+  - elRegistroPublicoIgnoraElRolAdmin: OK
+  - unAdminCreaOtroAdminSoloConPasswordFuerte: OK
+  - unClienteNoPuedeCrearUsuarios: OK
+  - sinTokenNoSeCreanUsuarios: OK
+
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.717 s -- in com.mediconecta.seguridad.SeguridadEndurecimientoTest
+  - healthEsPublicoPeroSinDetalle: OK
+  - bloqueaElLoginTrasCincoIntentosFallidos: OK
+  - losEndpointsPrivadosSiguenPidiendoToken: OK
+  - otraIpNoQuedaAfectadaPorElBloqueoAjeno: OK
+
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.192 s -- in com.mediconecta.mensajeria.config.JmsConfigTest
+  - rechazaTiposFueraDeLosPaquetesDeMensajeria: OK
+  - idaYVueltaDevuelveElMismoMensajeYElBodyEsSoloJson: OK
+</pre>
+	<h2>Anexo B · Salida completa de los tests contra Docker</h2>
+	<pre>Tests de seguridad · PeopleBikes · Grupo 3
+Inicio: 2026-10-19T17:55:08.788Z · entrada web: https://localhost · API directa: http://127.0.0.1:8080
+Preparación: cliente A id=7, cliente B id=8, ticket de A id=4
+
+== SEC-01 · Autenticación: sin token válido no se accede a la API
+  [OK ] GET /api/viajes sin token
+        esperado: 401 | obtenido: 401
+  [OK ] Token de A con la firma alterada
+        esperado: 401 | obtenido: 401
+  [OK ] Token con alg &quot;none&quot; (sin firma)
+        esperado: 401 | obtenido: 401
+  [OK ] Token firmado con otra clave
+        esperado: 401 | obtenido: 401
+  [OK ] Refresh token usado como access token
+        esperado: 401 | obtenido: 401
+  [OK ] Control: token re-firmado con la clave real y vigente
+        esperado: 200 | obtenido: 200 | valida que el armado de tokens del test es correcto
+  [OK ] Token con firma válida pero vencido
+        esperado: 401 | obtenido: 401
+  [OK ] Token con firma válida y claim rol=ADMIN de un CLIENTE
+        esperado: 403 | obtenido: 403 | el rol se lee de la base, no del token
+  [OK ] Control: token legítimo de A
+        esperado: 200 | obtenido: 200
+
+== SEC-03 · Funciones de admin (incluido crear admins) solo para ADMIN
+  [OK ] Cliente: GET /api/usuarios (listado de todos)
+        esperado: 403 | obtenido: 403
+  [OK ] Cliente: PATCH /api/tickets/{id}/tomar (función de soporte)
+        esperado: 403 | obtenido: 403
+  [OK ] Cliente: POST /api/usuarios con rol ADMIN
+        esperado: 403 | obtenido: 403
+  [OK ] Sin sesión: POST /api/usuarios con rol ADMIN
+        esperado: 401 | obtenido: 401
+  [OK ] Registro público mandando &quot;rol&quot;:&quot;ADMIN&quot; (mass assignment)
+        esperado: CLIENTE | obtenido: CLIENTE
+  [OK ] Admin crea un admin con password débil (8 caracteres)
+        esperado: 400 | obtenido: 400 | la password de un admin debe tener al menos 12 caracteres, con letras y numeros
+  [OK ] Admin crea un admin con password fuerte
+        esperado: 201, rol ADMIN, sin password en la respuesta | obtenido: 201, rol ADMIN, sin password
+  [OK ] Control: el admin nuevo entra al listado de usuarios
+        esperado: 200 | obtenido: 200
+  [OK ] El alta del admin queda auditada en el log (quién creó a quién)
+        esperado: línea de auditoría | obtenido: auditoria: el admin 1 creo el usuario 10 con rol ADMIN
+
+== SEC-04 · Un usuario no accede a datos ni pagos de otro (BOLA)
+  [OK ] A pide los datos de B (GET /api/usuarios/{idB})
+        esperado: 403 | obtenido: 403
+  [OK ] A pide un id que no existe
+        esperado: 403 (igual que uno ajeno: no permite enumerar) | obtenido: 403
+  (B contrató &quot;Plan Clase&quot;: pago id=4, status 201)
+  [OK ] A pide el pago de B (GET /api/pagos/{id})
+        esperado: 403 | obtenido: 403
+  [OK ] A intenta rechazar el pago de B
+        esperado: 403 | obtenido: 403
+  [OK ] Control: B ve su propio pago
+        esperado: 200 | obtenido: 200
+  [OK ] El listado de tickets de B no incluye tickets de otros
+        esperado: 0 ajenos | obtenido: 0 ajenos
+
+== SEC-05 · Headers de seguridad en las respuestas HTTP
+        headers de https://localhost/api/ping:
+          strict-transport-security: (falta)
+          content-security-policy: default-src 'none'; frame-ancestors 'none'; sandbox
+          x-frame-options: DENY
+          x-content-type-options: nosniff
+          referrer-policy: strict-origin-when-cross-origin
+  [NO ] Respuesta de la API (/api/ping, vía nginx)
+        esperado: los 5 headers presentes | obtenido: faltan: strict-transport-security
+        headers de https://localhost/:
+          strict-transport-security: (falta)
+          content-security-policy: (falta)
+          x-frame-options: (falta)
+          x-content-type-options: (falta)
+          referrer-policy: (falta)
+  [NO ] Página del front (index.html servido por nginx)
+        esperado: los 5 headers presentes | obtenido: faltan: strict-transport-security, content-security-policy, x-frame-options, x-content-type-options, referrer-policy
+  [OK ] nginx no publica su versión (header Server)
+        esperado: nginx sin versión | obtenido: nginx
+  [NO ] Por HTTP (puerto 80) se redirige a HTTPS
+        esperado: 301/308 a https | obtenido: 200
+
+== SEC-06 · Errores sin detalles internos y en formato RFC 9457
+  [OK ] JSON mal formado en el login: sin stack trace ni clases internas
+        esperado: sin detalles internos | obtenido: 400 {&quot;timestamp&quot;:&quot;2026-10-19T17:55:10.443Z&quot;,&quot;status&quot;:400,&quot;error&quot;:&quot;Bad Request&quot;,&quot;path&quot;:&quot;/api/auth/login&quot;}
+  [OK ] Id con formato inválido (GET /api/usuarios/abc, admin): sin stack trace ni clases internas
+        esperado: sin detalles internos | obtenido: 400 {&quot;timestamp&quot;:&quot;2026-10-19T17:55:10.454Z&quot;,&quot;status&quot;:400,&quot;error&quot;:&quot;Bad Request&quot;,&quot;path&quot;:&quot;/api/usuarios/abc&quot;}
+  [OK ] Recurso inexistente (GET /api/usuarios/999999999, admin): sin stack trace ni clases internas
+        esperado: sin detalles internos | obtenido: 404 {&quot;message&quot;:&quot;usuario no encontrado&quot;,&quot;status&quot;:404}
+  [OK ] Validación fallida (registro sin email): sin stack trace ni clases internas
+        esperado: sin detalles internos | obtenido: 400 {&quot;message&quot;:&quot;el email es obligatorio&quot;,&quot;status&quot;:400}
+  [NO ] JSON mal formado en el login: formato Problem Details (RFC 9457)
+        esperado: application/problem+json con type/title/status/detail | obtenido: application/json, faltan type/title/detail
+  [NO ] Id con formato inválido (GET /api/usuarios/abc, admin): formato Problem Details (RFC 9457)
+        esperado: application/problem+json con type/title/status/detail | obtenido: application/json, faltan type/title/detail
+  [NO ] Recurso inexistente (GET /api/usuarios/999999999, admin): formato Problem Details (RFC 9457)
+        esperado: application/problem+json con type/title/status/detail | obtenido: application/json, faltan type/title/detail
+  [NO ] Validación fallida (registro sin email): formato Problem Details (RFC 9457)
+        esperado: application/problem+json con type/title/status/detail | obtenido: application/json, faltan type/title/detail
+
+== SEC-07 · Chat P2P (mensajería): solo leen y escriben los participantes
+  (el admin del .env toma el ticket 4: 200, estado EN_CHAT)
+  (A escribe en su chat: 201)
+  [OK ] B lee el historial del chat de A
+        esperado: 403 | obtenido: 403
+  [OK ] B consume los mensajes nuevos (cola chat.p2p) del chat de A
+        esperado: 403 | obtenido: 403
+  [OK ] B escribe en el chat de A
+        esperado: 403 | obtenido: 403
+  [OK ] Un admin que NO tomó el ticket lee el chat
+        esperado: 403 | obtenido: 403
+  [OK ] Control: A lee su propio chat
+        esperado: 200 | obtenido: 200
+  [OK ] Control: el admin asignado lee el chat
+        esperado: 200 | obtenido: 200
+
+== SEC-08 · Mensajes JMS ajenos o malformados se descartan sin afectar al consumidor
+  (tickets.nuevos antes: {&quot;size&quot;:0,&quot;consumidores&quot;:1,&quot;encolados&quot;:7,&quot;desencolados&quot;:7}, ActiveMQ.DLQ: 3)
+  (publicado en tickets.nuevos: clase fuera de los paquetes confiables (_tipo=java.util.ArrayList) → HTTP 200)
+  (publicado en tickets.nuevos: JSON mal formado con el _tipo correcto → HTTP 200)
+  (publicado en tickets.nuevos: mensaje sin la propiedad _tipo → HTTP 200)
+  [OK ] Los 3 mensajes inválidos terminan en la cola de errores (ActiveMQ.DLQ)
+        esperado: DLQ +3 | obtenido: DLQ 3 → 6
+  [OK ] El consumidor de tickets.nuevos sigue conectado
+        esperado: ≥ 1 consumidor | obtenido: 1
+  [OK ] Control: un ticket legítimo posterior se procesa igual
+        esperado: fecha_notificacion_admin cargada | obtenido: cargada
+  (líneas del backend con MessageConversionException: 14; distintas:)
+        The class 'java.util.ArrayList' is not in the trusted packages: [com.mediconecta.modulos.tickets.messaging, com.mediconecta.modulos.chatP2P.messaging]
+        Could not find type id property [_tipo] on message [ID:036a4229a4a4-40203-1792427958673-4:6:1:1:1] from destination [queue://tickets.nuevos]
+  [NO ] La consola/API del broker no acepta las credenciales por defecto (admin/admin)
+        esperado: rechaza admin/admin | obtenido: acepta admin/admin (expuesto solo en 127.0.0.1)
+
+== SEC-09 · Contraseñas con hash BCrypt y nunca en las respuestas
+  (hash de los usuarios de prueba, prefijo|largo|cantidad: $2a$|60|8)
+  [OK ] Las contraseñas de los usuarios de prueba están en BCrypt
+        esperado: $2a$ / 60 caracteres | obtenido: $2a$|60|8
+  [OK ] Ningún usuario de la base tiene la contraseña sin hashear
+        esperado: 0 | obtenido: 0
+  [OK ] La contraseña de A no está en texto plano en la base
+        esperado: 0 | obtenido: 0
+  [OK ] GET /api/auth/me no devuelve la contraseña
+        esperado: sin campo password/hash | obtenido: sin campo
+  [OK ] GET /api/usuarios (admin) no devuelve contraseñas
+        esperado: sin campo password/hash | obtenido: sin campo
+  [OK ] La respuesta del registro no devuelve la contraseña
+        esperado: sin campo password/hash | obtenido: sin campo
+
+== SEC-02 · Fuerza bruta: el login se bloquea tras N intentos fallidos por IP
+  [OK ] 50 logins fallidos desde 203.0.113.75 (LOGIN_MAX_INTENTOS=50)
+        esperado: 50 × 401 | obtenido: 50 × 401
+  [OK ] Intento 51 desde la misma IP
+        esperado: 429 con Retry-After | obtenido: 429, Retry-After: 899
+  [OK ] Otra IP no queda bloqueada por el bloqueo ajeno
+        esperado: 401 | obtenido: 401
+  [OK ] Por nginx, mandar X-Forwarded-For con otra IP no cambia la IP que ve el backend
+        esperado: 401 (nginx pisa el header) | obtenido: 401 | el puerto 8080 directo sí confía en el header, pero solo escucha en 127.0.0.1
+
+== SEC-10 · Datos personales y contraseñas no quedan en los logs
+  (670 líneas de log del backend desde el inicio de los tests)
+  [OK ] Ninguna contraseña (válida, débil o errónea) aparece en los logs
+        esperado: 0 líneas | obtenido: 0 líneas
+        2026-10-19T17:55:09.227Z  INFO 1 --- [mediconecta] [ntContainer#0-1] c.m.m.tickets.messaging.TicketListener   : ticket #4 notificado a los admins (usuario 7, motivo: No puedo anclar la bici en Congreso, escribanme a &lt;ema
+  [NO ] Ningún email de usuario aparece en los logs
+        esperado: 0 líneas | obtenido: 1 líneas | el email llega al log dentro del texto libre del ticket (TicketListener loguea el motivo)
+  [OK ] Ningún token JWT aparece en los logs
+        esperado: 0 líneas | obtenido: 0 líneas
+
+== Resumen por criterio
+  SEC-01 CUMPLE         9/9 checks · Autenticación: sin token válido no se accede a la API
+  SEC-02 CUMPLE         4/4 checks · Fuerza bruta: el login se bloquea tras N intentos fallidos por IP
+  SEC-03 CUMPLE         9/9 checks · Funciones de admin (incluido crear admins) solo para ADMIN
+  SEC-04 CUMPLE         6/6 checks · Un usuario no accede a datos ni pagos de otro (BOLA)
+  SEC-05 CUMPLE PARCIAL 1/4 checks · Headers de seguridad en las respuestas HTTP
+  SEC-06 CUMPLE PARCIAL 4/8 checks · Errores sin detalles internos y en formato RFC 9457
+  SEC-07 CUMPLE         6/6 checks · Chat P2P (mensajería): solo leen y escriben los participantes
+  SEC-08 CUMPLE PARCIAL 3/4 checks · Mensajes JMS ajenos o malformados se descartan sin afectar al consumidor
+  SEC-09 CUMPLE         6/6 checks · Contraseñas con hash BCrypt y nunca en las respuestas
+  SEC-10 CUMPLE PARCIAL 2/3 checks · Datos personales y contraseñas no quedan en los logs
+Fin: 2026-10-19T17:55:35.048Z
+</pre>
+</div>
+
+</body>
+</html>

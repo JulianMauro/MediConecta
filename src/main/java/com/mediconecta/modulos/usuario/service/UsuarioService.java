@@ -2,6 +2,8 @@ package com.mediconecta.modulos.usuario.service;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,9 @@ import com.mediconecta.modulos.usuario.repository.UsuarioRepository;
 @Service
 public class UsuarioService {
 
+	private static final Logger log = LoggerFactory.getLogger(UsuarioService.class);
+	private static final int ADMIN_PASSWORD_MIN_LARGO = 12;
+
 	private final UsuarioRepository usuarioRepository;
 	private final PasswordEncoder passwordEncoder;
 
@@ -29,16 +34,29 @@ public class UsuarioService {
 	}
 
 	/**
-	 * Alta hecha por un ADMIN desde el panel.
+	 * Alta hecha por un ADMIN desde el panel. Es el unico camino para crear otro ADMIN.
+	 *
+	 * Una cuenta ADMIN vale mucho mas que una de CLIENTE, asi que se le pide una
+	 * password mas fuerte que el minimo general de 8, y el alta queda en el log con
+	 * quien la hizo (ids, nunca el email ni la password: ver Ley 25.326).
 	 *
 	 * SUPERADMIN no se crea por aca: si se pudiera, cualquier ADMIN se fabricaria uno y
 	 * entraria al Migration Manager. Solo lo crea SuperadminInicialSeeder.
 	 */
 	@Transactional
-	public UsuarioResponse crear(UsuarioRequest request) {
+	public UsuarioResponse crear(UserPrincipal creador, UsuarioRequest request) {
 		rechazarSuperadmin(request.rol());
+		if (request.rol() == Rol.ADMIN && !esPasswordFuerte(request.password())) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"la password de un admin debe tener al menos " + ADMIN_PASSWORD_MIN_LARGO
+							+ " caracteres, con letras y numeros");
+		}
+
 		Usuario usuario = crearInterno(request.nombre(), request.apellido(), request.email(), request.password(),
 				request.dni(), request.telefono(), request.rol());
+
+		log.info("auditoria: el admin {} creo el usuario {} con rol {}", creador.getId(), usuario.getId(),
+				usuario.getRol());
 		return UsuarioResponse.desde(usuario);
 	}
 
@@ -56,6 +74,12 @@ public class UsuarioService {
 		if (usuario.getRol() == Rol.SUPERADMIN) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "un SUPERADMIN no se modifica desde el panel");
 		}
+	}
+
+	private static boolean esPasswordFuerte(String password) {
+		return password.length() >= ADMIN_PASSWORD_MIN_LARGO
+				&& password.chars().anyMatch(Character::isLetter)
+				&& password.chars().anyMatch(Character::isDigit);
 	}
 
 	/** Alta publica (sin login): siempre entra como CLIENTE, nunca puede autoasignarse ADMIN. */

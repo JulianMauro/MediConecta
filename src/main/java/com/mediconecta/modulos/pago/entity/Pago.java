@@ -2,6 +2,7 @@ package com.mediconecta.modulos.pago.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -61,6 +62,19 @@ public class Pago {
 	/** Id de la operacion en la pasarela de pago externa. */
 	@Column(name = "referencia_pasarela", length = 100)
 	private String referenciaPasarela;
+
+	/**
+	 * Lo que viaja a Mercado Pago como external_reference y vuelve en cada pago. No es el
+	 * id a secas: si la base se recrea (perfil h2, volumen borrado) los ids se repiten, y
+	 * un pago aprobado viejo en MP con external_reference "7" saldaria el pago 7 nuevo.
+	 * Se genera una vez, la primera vez que se va al checkout.
+	 */
+	@Column(name = "referencia_externa", length = 64, unique = true)
+	private String referenciaExterna;
+
+	/** Ultima preferencia de Checkout Pro creada para este pago. */
+	@Column(name = "preferencia_id", length = 100)
+	private String preferenciaId;
 
 	protected Pago() {
 	}
@@ -124,8 +138,28 @@ public class Pago {
 		this.monto = nuevoMonto;
 	}
 
+	/** Devuelve la referencia externa, generandola la primera vez. */
+	public String asegurarReferenciaExterna() {
+		if (this.referenciaExterna == null) {
+			this.referenciaExterna = "PB-" + id + "-" + UUID.randomUUID();
+		}
+		return this.referenciaExterna;
+	}
+
+	public void asociarPreferencia(String preferenciaId) {
+		this.preferenciaId = preferenciaId;
+	}
+
 	public Long getId() {
 		return id;
+	}
+
+	public String getReferenciaExterna() {
+		return referenciaExterna;
+	}
+
+	public String getPreferenciaId() {
+		return preferenciaId;
 	}
 
 	public Usuario getUsuario() {

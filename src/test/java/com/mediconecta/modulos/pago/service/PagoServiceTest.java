@@ -2,21 +2,30 @@ package com.mediconecta.modulos.pago.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.mediconecta.modulos.membresia.entity.EstadoSuscripcion;
+import com.mediconecta.modulos.membresia.entity.Membresia;
+import com.mediconecta.modulos.membresia.entity.SuscripcionUsuario;
 import com.mediconecta.modulos.membresia.repository.SuscripcionUsuarioRepository;
 import com.mediconecta.modulos.pago.entity.ConceptoPago;
 import com.mediconecta.modulos.pago.entity.EstadoPago;
@@ -53,7 +62,7 @@ class PagoServiceTest {
 	void unPagoAnuladoNoSePuedeConfirmar() {
 		Pago pago = Datos.conId(new Pago(cliente, null, null, ConceptoPago.TIEMPO_EXTRA, BigDecimal.TEN), 3L);
 		pago.anular();
-		when(pagoRepository.findById(3L)).thenReturn(Optional.of(pago));
+		when(pagoRepository.findByIdParaActualizar(3L)).thenReturn(Optional.of(pago));
 
 		assertThatThrownBy(() -> pagoService.confirmar(cliente, 3L, "REF"))
 				.isInstanceOf(ResponseStatusException.class)
@@ -68,13 +77,45 @@ class PagoServiceTest {
 		Pago pago = Datos.conId(new Pago(cliente, viaje, null, ConceptoPago.TIEMPO_EXTRA, BigDecimal.TEN), 3L);
 		Strike strike = new Strike(cliente, viaje);
 		strike.asociarPago(pago);
-		when(pagoRepository.findById(3L)).thenReturn(Optional.of(pago));
+		when(pagoRepository.findByIdParaActualizar(3L)).thenReturn(Optional.of(pago));
 		when(strikeRepository.findByPagoId(3L)).thenReturn(Optional.of(strike));
 
 		pagoService.confirmar(cliente, 3L, "REF");
 
 		assertThat(pago.getEstado()).isEqualTo(EstadoPago.PAGADO);
 		assertThat(strike.getEstado()).isEqualTo(EstadoStrike.SALDADO);
+	}
+
+	/** Webhook repetido de MP (o webhook + retorno del checkout): una sola suscripcion. */
+	@Test
+	void confirmarDosVecesElMismoPagoDePlanCreaUnaSolaSuscripcion() {
+		Membresia plan = Datos.membresia();
+		Pago pago = Datos.conId(new Pago(cliente, null, plan, ConceptoPago.MEMBRESIA, plan.getPrecio()), 3L);
+		when(pagoRepository.findByIdParaActualizar(3L)).thenReturn(Optional.of(pago));
+
+		pagoService.confirmarPorPasarela(3L, "MP-1");
+		pagoService.confirmarPorPasarela(3L, "MP-1");
+
+		verify(suscripcionUsuarioRepository, times(1)).save(any(SuscripcionUsuario.class));
+	}
+
+	/** Si ya hay un plan vigente, el pagado arranca cuando ese termina: no se pisan. */
+	@Test
+	void unPlanPagadoConOtroVigenteArrancaCuandoTerminaElVigente() {
+		Membresia plan = Datos.membresia();
+		Instant finVigente = Instant.now().plus(Duration.ofHours(10));
+		SuscripcionUsuario vigente = new SuscripcionUsuario(cliente, plan, Instant.now(), finVigente);
+		Pago pago = Datos.conId(new Pago(cliente, null, plan, ConceptoPago.MEMBRESIA, plan.getPrecio()), 3L);
+		when(pagoRepository.findByIdParaActualizar(3L)).thenReturn(Optional.of(pago));
+		when(suscripcionUsuarioRepository.findByUsuarioIdAndEstadoAndFechaFinAfter(eq(10L),
+				eq(EstadoSuscripcion.ACTIVA), any())).thenReturn(Optional.of(vigente));
+
+		pagoService.confirmarPorPasarela(3L, "MP-1");
+
+		ArgumentCaptor<SuscripcionUsuario> nueva = ArgumentCaptor.forClass(SuscripcionUsuario.class);
+		verify(suscripcionUsuarioRepository).save(nueva.capture());
+		assertThat(nueva.getValue().getFechaInicio()).isEqualTo(finVigente);
+		assertThat(nueva.getValue().getFechaFin()).isEqualTo(finVigente.plus(Duration.ofDays(1)));
 	}
 
 	@Test

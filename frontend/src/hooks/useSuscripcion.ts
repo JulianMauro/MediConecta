@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { membresiasApi, suscripcionesApi } from '../api/membresias';
+import { pagosApi } from '../api/pagos';
 import { ApiError } from '../api/client';
-import type { MembresiaResponse, SuscripcionResponse } from '../types/dto';
+import { irAlCheckout, obtenerPasarela } from './usePasarela';
+import type { MembresiaResponse, PagoResponse, SuscripcionResponse } from '../types/dto';
 
 /**
  * Estado de planes y suscripciones del usuario, con las acciones de contratar y cancelar.
@@ -11,16 +13,25 @@ import type { MembresiaResponse, SuscripcionResponse } from '../types/dto';
 export function useSuscripcion() {
 	const [membresias, setMembresias] = useState<MembresiaResponse[]>([]);
 	const [suscripciones, setSuscripciones] = useState<SuscripcionResponse[]>([]);
+	const [pagoPendiente, setPagoPendiente] = useState<PagoResponse | null>(null);
 	const [cargando, setCargando] = useState(true);
 	const [mensaje, setMensaje] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [contratando, setContratando] = useState<number | null>(null);
+	/*
+	 * El estado "contratando" no alcanza para frenar el doble clic: setState no es
+	 * inmediato, y dos clics seguidos llegan antes del re-render que deshabilita el
+	 * boton. El ref si cambia en el acto. (El backend igual devuelve el mismo pago si
+	 * se repite, esto evita el request de mas.)
+	 */
+	const enCurso = useRef(false);
 
 	const recargar = useCallback(() => {
-		return Promise.all([membresiasApi.listar(), suscripcionesApi.listarPropias()])
-			.then(([lista, propias]) => {
+		return Promise.all([membresiasApi.listar(), suscripcionesApi.listarPropias(), pagosApi.listarPropios()])
+			.then(([lista, propias, pagos]) => {
 				setMembresias(lista.filter((m) => m.activa));
 				setSuscripciones(propias);
+				setPagoPendiente(pagos.find((p) => p.concepto === 'MEMBRESIA' && p.estado === 'PENDIENTE') ?? null);
 			})
 			.finally(() => setCargando(false));
 	}, []);
@@ -35,19 +46,33 @@ export function useSuscripcion() {
 
 	const contratar = useCallback(
 		async (membresiaId: number) => {
+			if (enCurso.current) return;
+			enCurso.current = true;
 			setError(null);
 			setMensaje(null);
 			setContratando(membresiaId);
+			let redirigiendo = false;
 			try {
 				const pago = await suscripcionesApi.contratar({ membresiaId });
-				setMensaje(
-					`Se generó el pago #${pago.id} por $${pago.monto}. Confirmalo en "Pagos" para poder sacar una bici.`,
-				);
+				if ((await obtenerPasarela()) === 'MERCADO_PAGO') {
+					setMensaje('Te llevamos a Mercado Pago para pagar el plan…');
+					redirigiendo = true;
+					// Los botones quedan deshabilitados hasta que el navegador sale de la pagina.
+					await irAlCheckout(pago.id);
+					return;
+				}
+				setMensaje(`Se generó el pago #${pago.id} por $${pago.monto}. Confirmalo en "Pagos" para poder sacar una bici.`);
 				await recargar();
 			} catch (err) {
+				redirigiendo = false;
 				setError(err instanceof ApiError ? err.message : 'no se pudo contratar');
+				// Puede que el pago se haya creado y fallara solo el checkout: que se vea.
+				await recargar().catch(() => undefined);
 			} finally {
-				setContratando(null);
+				if (!redirigiendo) {
+					enCurso.current = false;
+					setContratando(null);
+				}
 			}
 		},
 		[recargar],
@@ -67,5 +92,17 @@ export function useSuscripcion() {
 		[recargar],
 	);
 
-	return { membresias, suscripciones, planVigente, cargando, mensaje, error, contratando, contratar, cancelar, recargar };
+	return {
+		membresias,
+		suscripciones,
+		planVigente,
+		pagoPendiente,
+		cargando,
+		mensaje,
+		error,
+		contratando,
+		contratar,
+		cancelar,
+		recargar,
+	};
 }

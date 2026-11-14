@@ -1,9 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ComparativaPlanes } from '../components/planes/ComparativaPlanes';
+import { AvisoPagoPendiente } from '../components/planes/AvisoPagoPendiente';
 import { useSuscripcion } from '../hooks/useSuscripcion';
+import { usePasarela } from '../hooks/usePasarela';
 
 export function PlanesPage() {
-	const { membresias, planVigente, cargando, mensaje, error, contratando, contratar } = useSuscripcion();
+	const { membresias, planVigente, pagoPendiente, cargando, mensaje, error, contratando, contratar } =
+		useSuscripcion();
+	const pasarela = usePasarela();
 
 	return (
 		<div className="contenido">
@@ -25,6 +29,7 @@ export function PlanesPage() {
 					Ya tenés un plan vigente. Para cambiarlo, cancelá el actual desde <Link to="/cuenta">Mi cuenta</Link>.
 				</p>
 			)}
+			{!planVigente && pagoPendiente && <AvisoPagoPendiente pago={pagoPendiente} membresias={membresias} />}
 
 			{cargando ? (
 				<p className="centrado">Cargando planes…</p>
@@ -34,6 +39,7 @@ export function PlanesPage() {
 					onContratar={contratar}
 					contratando={contratando}
 					deshabilitado={Boolean(planVigente)}
+					pendienteId={pagoPendiente?.membresiaId ?? null}
 				/>
 			)}
 
@@ -41,7 +47,10 @@ export function PlanesPage() {
 				<h2>Cómo funciona</h2>
 				<ol className="pasos">
 					<li>
-						<strong>Contratá un plan.</strong> Se genera un pago pendiente que confirmás desde Mi cuenta.
+						<strong>Contratá un plan.</strong>{' '}
+						{pasarela === 'MERCADO_PAGO'
+							? 'Lo pagás con Mercado Pago (tarjeta, dinero en cuenta o efectivo) y se activa apenas se acredita.'
+							: 'Se genera un pago pendiente que confirmás desde Mi cuenta.'}
 					</li>
 					<li>
 						<strong>Desbloqueá una bici.</strong> Con el código de la bici, desde Inicio.

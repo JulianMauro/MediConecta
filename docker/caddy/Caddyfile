@@ -1,0 +1,11 @@
+# Caddy: entrada publica de PeopleBikes en produccion (ver docker-compose.prod.yml).
+# Con solo poner el dominio, Caddy saca el certificado de Let's Encrypt, lo renueva
+# y redirige http -> https. Todo lo demas (front y /api) lo resuelve el nginx del front.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+	reverse_proxy frontend:80
+}

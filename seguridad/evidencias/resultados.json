@@ -1,0 +1,549 @@
+{
+  "inicio": "2026-10-19T17:55:08.788Z",
+  "resumen": [
+    {
+      "id": "SEC-01",
+      "descripcion": "Autenticación: sin token válido no se accede a la API",
+      "veredicto": "CUMPLE",
+      "checks": 9,
+      "fallas": 0
+    },
+    {
+      "id": "SEC-02",
+      "descripcion": "Fuerza bruta: el login se bloquea tras N intentos fallidos por IP",
+      "veredicto": "CUMPLE",
+      "checks": 4,
+      "fallas": 0
+    },
+    {
+      "id": "SEC-03",
+      "descripcion": "Funciones de admin (incluido crear admins) solo para ADMIN",
+      "veredicto": "CUMPLE",
+      "checks": 9,
+      "fallas": 0
+    },
+    {
+      "id": "SEC-04",
+      "descripcion": "Un usuario no accede a datos ni pagos de otro (BOLA)",
+      "veredicto": "CUMPLE",
+      "checks": 6,
+      "fallas": 0
+    },
+    {
+      "id": "SEC-05",
+      "descripcion": "Headers de seguridad en las respuestas HTTP",
+      "veredicto": "CUMPLE PARCIAL",
+      "checks": 4,
+      "fallas": 3
+    },
+    {
+      "id": "SEC-06",
+      "descripcion": "Errores sin detalles internos y en formato RFC 9457",
+      "veredicto": "CUMPLE PARCIAL",
+      "checks": 8,
+      "fallas": 4
+    },
+    {
+      "id": "SEC-07",
+      "descripcion": "Chat P2P (mensajería): solo leen y escriben los participantes",
+      "veredicto": "CUMPLE",
+      "checks": 6,
+      "fallas": 0
+    },
+    {
+      "id": "SEC-08",
+      "descripcion": "Mensajes JMS ajenos o malformados se descartan sin afectar al consumidor",
+      "veredicto": "CUMPLE PARCIAL",
+      "checks": 4,
+      "fallas": 1
+    },
+    {
+      "id": "SEC-09",
+      "descripcion": "Contraseñas con hash BCrypt y nunca en las respuestas",
+      "veredicto": "CUMPLE",
+      "checks": 6,
+      "fallas": 0
+    },
+    {
+      "id": "SEC-10",
+      "descripcion": "Datos personales y contraseñas no quedan en los logs",
+      "veredicto": "CUMPLE PARCIAL",
+      "checks": 3,
+      "fallas": 1
+    }
+  ],
+  "resultados": [
+    {
+      "id": "SEC-01",
+      "caso": "GET /api/viajes sin token",
+      "esperado": 401,
+      "obtenido": "401",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-01",
+      "caso": "Token de A con la firma alterada",
+      "esperado": 401,
+      "obtenido": "401",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-01",
+      "caso": "Token con alg \"none\" (sin firma)",
+      "esperado": 401,
+      "obtenido": "401",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-01",
+      "caso": "Token firmado con otra clave",
+      "esperado": 401,
+      "obtenido": "401",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-01",
+      "caso": "Refresh token usado como access token",
+      "esperado": 401,
+      "obtenido": "401",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-01",
+      "caso": "Control: token re-firmado con la clave real y vigente",
+      "esperado": 200,
+      "obtenido": "200",
+      "ok": true,
+      "nota": "valida que el armado de tokens del test es correcto"
+    },
+    {
+      "id": "SEC-01",
+      "caso": "Token con firma válida pero vencido",
+      "esperado": 401,
+      "obtenido": "401",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-01",
+      "caso": "Token con firma válida y claim rol=ADMIN de un CLIENTE",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": "el rol se lee de la base, no del token"
+    },
+    {
+      "id": "SEC-01",
+      "caso": "Control: token legítimo de A",
+      "esperado": 200,
+      "obtenido": "200",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-03",
+      "caso": "Cliente: GET /api/usuarios (listado de todos)",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-03",
+      "caso": "Cliente: PATCH /api/tickets/{id}/tomar (función de soporte)",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-03",
+      "caso": "Cliente: POST /api/usuarios con rol ADMIN",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-03",
+      "caso": "Sin sesión: POST /api/usuarios con rol ADMIN",
+      "esperado": 401,
+      "obtenido": "401",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-03",
+      "caso": "Registro público mandando \"rol\":\"ADMIN\" (mass assignment)",
+      "esperado": "CLIENTE",
+      "obtenido": "CLIENTE",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-03",
+      "caso": "Admin crea un admin con password débil (8 caracteres)",
+      "esperado": 400,
+      "obtenido": "400",
+      "ok": true,
+      "nota": "la password de un admin debe tener al menos 12 caracteres, con letras y numeros"
+    },
+    {
+      "id": "SEC-03",
+      "caso": "Admin crea un admin con password fuerte",
+      "esperado": "201, rol ADMIN, sin password en la respuesta",
+      "obtenido": "201, rol ADMIN, sin password",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-03",
+      "caso": "Control: el admin nuevo entra al listado de usuarios",
+      "esperado": 200,
+      "obtenido": "200",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-03",
+      "caso": "El alta del admin queda auditada en el log (quién creó a quién)",
+      "esperado": "línea de auditoría",
+      "obtenido": "auditoria: el admin 1 creo el usuario 10 con rol ADMIN",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-04",
+      "caso": "A pide los datos de B (GET /api/usuarios/{idB})",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-04",
+      "caso": "A pide un id que no existe",
+      "esperado": "403 (igual que uno ajeno: no permite enumerar)",
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-04",
+      "caso": "A pide el pago de B (GET /api/pagos/{id})",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-04",
+      "caso": "A intenta rechazar el pago de B",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-04",
+      "caso": "Control: B ve su propio pago",
+      "esperado": 200,
+      "obtenido": "200",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-04",
+      "caso": "El listado de tickets de B no incluye tickets de otros",
+      "esperado": "0 ajenos",
+      "obtenido": "0 ajenos",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-05",
+      "caso": "Respuesta de la API (/api/ping, vía nginx)",
+      "esperado": "los 5 headers presentes",
+      "obtenido": "faltan: strict-transport-security",
+      "ok": false,
+      "nota": null
+    },
+    {
+      "id": "SEC-05",
+      "caso": "Página del front (index.html servido por nginx)",
+      "esperado": "los 5 headers presentes",
+      "obtenido": "faltan: strict-transport-security, content-security-policy, x-frame-options, x-content-type-options, referrer-policy",
+      "ok": false,
+      "nota": null
+    },
+    {
+      "id": "SEC-05",
+      "caso": "nginx no publica su versión (header Server)",
+      "esperado": "nginx sin versión",
+      "obtenido": "nginx",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-05",
+      "caso": "Por HTTP (puerto 80) se redirige a HTTPS",
+      "esperado": "301/308 a https",
+      "obtenido": "200",
+      "ok": false,
+      "nota": null
+    },
+    {
+      "id": "SEC-06",
+      "caso": "JSON mal formado en el login: sin stack trace ni clases internas",
+      "esperado": "sin detalles internos",
+      "obtenido": "400 {\"timestamp\":\"2026-10-19T17:55:10.443Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/auth/login\"}",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-06",
+      "caso": "Id con formato inválido (GET /api/usuarios/abc, admin): sin stack trace ni clases internas",
+      "esperado": "sin detalles internos",
+      "obtenido": "400 {\"timestamp\":\"2026-10-19T17:55:10.454Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/usuarios/abc\"}",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-06",
+      "caso": "Recurso inexistente (GET /api/usuarios/999999999, admin): sin stack trace ni clases internas",
+      "esperado": "sin detalles internos",
+      "obtenido": "404 {\"message\":\"usuario no encontrado\",\"status\":404}",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-06",
+      "caso": "Validación fallida (registro sin email): sin stack trace ni clases internas",
+      "esperado": "sin detalles internos",
+      "obtenido": "400 {\"message\":\"el email es obligatorio\",\"status\":400}",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-06",
+      "caso": "JSON mal formado en el login: formato Problem Details (RFC 9457)",
+      "esperado": "application/problem+json con type/title/status/detail",
+      "obtenido": "application/json, faltan type/title/detail",
+      "ok": false,
+      "nota": null
+    },
+    {
+      "id": "SEC-06",
+      "caso": "Id con formato inválido (GET /api/usuarios/abc, admin): formato Problem Details (RFC 9457)",
+      "esperado": "application/problem+json con type/title/status/detail",
+      "obtenido": "application/json, faltan type/title/detail",
+      "ok": false,
+      "nota": null
+    },
+    {
+      "id": "SEC-06",
+      "caso": "Recurso inexistente (GET /api/usuarios/999999999, admin): formato Problem Details (RFC 9457)",
+      "esperado": "application/problem+json con type/title/status/detail",
+      "obtenido": "application/json, faltan type/title/detail",
+      "ok": false,
+      "nota": null
+    },
+    {
+      "id": "SEC-06",
+      "caso": "Validación fallida (registro sin email): formato Problem Details (RFC 9457)",
+      "esperado": "application/problem+json con type/title/status/detail",
+      "obtenido": "application/json, faltan type/title/detail",
+      "ok": false,
+      "nota": null
+    },
+    {
+      "id": "SEC-07",
+      "caso": "B lee el historial del chat de A",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-07",
+      "caso": "B consume los mensajes nuevos (cola chat.p2p) del chat de A",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-07",
+      "caso": "B escribe en el chat de A",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-07",
+      "caso": "Un admin que NO tomó el ticket lee el chat",
+      "esperado": 403,
+      "obtenido": "403",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-07",
+      "caso": "Control: A lee su propio chat",
+      "esperado": 200,
+      "obtenido": "200",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-07",
+      "caso": "Control: el admin asignado lee el chat",
+      "esperado": 200,
+      "obtenido": "200",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-08",
+      "caso": "Los 3 mensajes inválidos terminan en la cola de errores (ActiveMQ.DLQ)",
+      "esperado": "DLQ +3",
+      "obtenido": "DLQ 3 → 6",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-08",
+      "caso": "El consumidor de tickets.nuevos sigue conectado",
+      "esperado": "≥ 1 consumidor",
+      "obtenido": "1",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-08",
+      "caso": "Control: un ticket legítimo posterior se procesa igual",
+      "esperado": "fecha_notificacion_admin cargada",
+      "obtenido": "cargada",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-08",
+      "caso": "La consola/API del broker no acepta las credenciales por defecto (admin/admin)",
+      "esperado": "rechaza admin/admin",
+      "obtenido": "acepta admin/admin (expuesto solo en 127.0.0.1)",
+      "ok": false,
+      "nota": null
+    },
+    {
+      "id": "SEC-09",
+      "caso": "Las contraseñas de los usuarios de prueba están en BCrypt",
+      "esperado": "$2a$ / 60 caracteres",
+      "obtenido": "$2a$|60|8",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-09",
+      "caso": "Ningún usuario de la base tiene la contraseña sin hashear",
+      "esperado": 0,
+      "obtenido": "0",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-09",
+      "caso": "La contraseña de A no está en texto plano en la base",
+      "esperado": 0,
+      "obtenido": "0",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-09",
+      "caso": "GET /api/auth/me no devuelve la contraseña",
+      "esperado": "sin campo password/hash",
+      "obtenido": "sin campo",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-09",
+      "caso": "GET /api/usuarios (admin) no devuelve contraseñas",
+      "esperado": "sin campo password/hash",
+      "obtenido": "sin campo",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-09",
+      "caso": "La respuesta del registro no devuelve la contraseña",
+      "esperado": "sin campo password/hash",
+      "obtenido": "sin campo",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-02",
+      "caso": "50 logins fallidos desde 203.0.113.75 (LOGIN_MAX_INTENTOS=50)",
+      "esperado": "50 × 401",
+      "obtenido": "50 × 401",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-02",
+      "caso": "Intento 51 desde la misma IP",
+      "esperado": "429 con Retry-After",
+      "obtenido": "429, Retry-After: 899",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-02",
+      "caso": "Otra IP no queda bloqueada por el bloqueo ajeno",
+      "esperado": 401,
+      "obtenido": "401",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-02",
+      "caso": "Por nginx, mandar X-Forwarded-For con otra IP no cambia la IP que ve el backend",
+      "esperado": "401 (nginx pisa el header)",
+      "obtenido": "401",
+      "ok": true,
+      "nota": "el puerto 8080 directo sí confía en el header, pero solo escucha en 127.0.0.1"
+    },
+    {
+      "id": "SEC-10",
+      "caso": "Ninguna contraseña (válida, débil o errónea) aparece en los logs",
+      "esperado": "0 líneas",
+      "obtenido": "0 líneas",
+      "ok": true,
+      "nota": null
+    },
+    {
+      "id": "SEC-10",
+      "caso": "Ningún email de usuario aparece en los logs",
+      "esperado": "0 líneas",
+      "obtenido": "1 líneas",
+      "ok": false,
+      "nota": "el email llega al log dentro del texto libre del ticket (TicketListener loguea el motivo)"
+    },
+    {
+      "id": "SEC-10",
+      "caso": "Ningún token JWT aparece en los logs",
+      "esperado": "0 líneas",
+      "obtenido": "0 líneas",
+      "ok": true,
+      "nota": null
+    }
+  ]
+}

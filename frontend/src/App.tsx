@@ -12,6 +12,7 @@ import { EstacionesPage } from './pages/EstacionesPage';
 import { MapPage } from './pages/MapPage';
 import { AdminPage } from './pages/AdminPage';
 import { TicketsPage } from './pages/TicketsPage';
+import { PagoResultadoPage } from './pages/PagoResultadoPage';
 import { MigracionesPage } from './pages/MigracionesPage';
 import {
 	AdminAlmacenes,
@@ -20,6 +21,7 @@ import {
 	AdminMembresias,
 	AdminMovimientos,
 	AdminQr,
+	AdminUsuarios,
 } from './pages/admin/secciones';
 
 export default function App() {
@@ -85,6 +87,15 @@ export default function App() {
 								</ProtectedRoute>
 							}
 						/>
+						{/* back_urls del checkout de Mercado Pago */}
+						<Route
+							path="/pagos/resultado"
+							element={
+								<ProtectedRoute>
+									<PagoResultadoPage />
+								</ProtectedRoute>
+							}
+						/>
 						<Route
 							path="/admin"
 							element={
@@ -100,6 +111,7 @@ export default function App() {
 							<Route path="movimientos" element={<AdminMovimientos />} />
 							<Route path="membresias" element={<AdminMembresias />} />
 							<Route path="qr" element={<AdminQr />} />
+							<Route path="usuarios" element={<AdminUsuarios />} />
 						</Route>
 						{/* Solo SUPERADMIN: ProtectedRoute no aplica la jerarquia hacia arriba, un ADMIN vuelve al inicio. */}
 						<Route

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ComparativaPlanes } from '../planes/ComparativaPlanes';
+import { AvisoPagoPendiente } from '../planes/AvisoPagoPendiente';
 import type { useSuscripcion } from '../../hooks/useSuscripcion';
 import type { SuscripcionResponse } from '../../types/dto';
 
@@ -20,13 +21,22 @@ const ESTADO_LABEL: Record<SuscripcionResponse['estado'], string> = {
 
 type Props = Pick<
 	ReturnType<typeof useSuscripcion>,
-	'membresias' | 'suscripciones' | 'planVigente' | 'mensaje' | 'error' | 'contratando' | 'contratar' | 'cancelar'
+	| 'membresias'
+	| 'suscripciones'
+	| 'planVigente'
+	| 'pagoPendiente'
+	| 'mensaje'
+	| 'error'
+	| 'contratando'
+	| 'contratar'
+	| 'cancelar'
 >;
 
 export function SuscripcionSection({
 	membresias,
 	suscripciones,
 	planVigente,
+	pagoPendiente,
 	mensaje,
 	error,
 	contratando,
@@ -88,7 +98,13 @@ export function SuscripcionSection({
 				</p>
 			) : (
 				<>
-					<ComparativaPlanes membresias={membresias} onContratar={contratar} contratando={contratando} />
+					{pagoPendiente && <AvisoPagoPendiente pago={pagoPendiente} membresias={membresias} enCuenta />}
+					<ComparativaPlanes
+						membresias={membresias}
+						onContratar={contratar}
+						contratando={contratando}
+						pendienteId={pagoPendiente?.membresiaId ?? null}
+					/>
 					<p className="ayuda">
 						¿Querés verlos con más detalle? Mirá <Link to="/planes">planes y precios</Link>.
 					</p>

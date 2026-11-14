@@ -1,13 +1,17 @@
+import { usePasarela } from '../../hooks/usePasarela';
 import type { PagoResponse } from '../../types/dto';
 
 interface Props {
 	pagos: PagoResponse[];
 	error: string | null;
-	confirmar: (id: number) => void;
+	procesando: number | null;
+	pagar: (id: number) => void;
 	rechazar: (id: number) => void;
 }
 
-export function PagosSection({ pagos, error, confirmar, rechazar }: Props) {
+export function PagosSection({ pagos, error, procesando, pagar, rechazar }: Props) {
+	const pasarela = usePasarela();
+
 	/*
 	 * seccion-ancha: con media grilla las fechas partian en tres lineas y los
 	 * botones de Pagar y Rechazar quedaban cortados fuera de la tarjeta. Es ademas
@@ -16,6 +20,12 @@ export function PagosSection({ pagos, error, confirmar, rechazar }: Props) {
 	return (
 		<section id="pagos" className="tarjeta seccion-ancha">
 			<h2>Pagos</h2>
+			{pasarela === 'MERCADO_PAGO' && (
+				<p className="ayuda">
+					Los pagos se hacen en Mercado Pago. Se acreditan solos: si pagaste y todavía figura pendiente, esperá unos
+					segundos y recargá.
+				</p>
+			)}
 			{error && <p className="error">{error}</p>}
 			{/*
 			 * La tabla scrollea dentro de su caja: sin esto se desborda de la tarjeta.
@@ -47,10 +57,23 @@ export function PagosSection({ pagos, error, confirmar, rechazar }: Props) {
 								<td role="cell" className="tabla-acciones">
 									{p.estado === 'PENDIENTE' && (
 										<>
-											<button className="boton-chico" onClick={() => confirmar(p.id)}>
-												Pagar
+											<button
+												className="boton-chico"
+												onClick={() => pagar(p.id)}
+												disabled={procesando != null}
+												aria-busy={procesando === p.id}
+											>
+												{procesando === p.id
+													? 'Procesando…'
+													: pasarela === 'MERCADO_PAGO'
+														? 'Pagar con Mercado Pago'
+														: 'Pagar'}
 											</button>
-											<button className="boton-chico boton-secundario" onClick={() => rechazar(p.id)}>
+											<button
+												className="boton-chico boton-secundario"
+												onClick={() => rechazar(p.id)}
+												disabled={procesando != null}
+											>
 												Rechazar
 											</button>
 										</>

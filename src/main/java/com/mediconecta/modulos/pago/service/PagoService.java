@@ -4,12 +4,14 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.mediconecta.modulos.membresia.entity.EstadoSuscripcion;
 import com.mediconecta.modulos.membresia.entity.Membresia;
 import com.mediconecta.modulos.membresia.entity.SuscripcionUsuario;
 import com.mediconecta.modulos.membresia.repository.SuscripcionUsuarioRepository;
@@ -58,11 +60,33 @@ public class PagoService {
 		return PagoResponse.desde(buscarConPermiso(solicitante, id));
 	}
 
-	/** Simula la confirmacion que llegaria por webhook de la pasarela de pago. */
+	/** El pago de plan que el usuario tiene sin pagar, si hay. Puede haber uno solo (ver contratar). */
+	@Transactional(readOnly = true)
+	public Optional<Pago> buscarMembresiaPendiente(Long usuarioId) {
+		return pagoRepository.findByUsuarioIdAndConceptoAndEstado(usuarioId, ConceptoPago.MEMBRESIA, EstadoPago.PENDIENTE)
+				.stream()
+				.findFirst();
+	}
+
+	/** Confirmacion manual: la del modo simulado (sin Mercado Pago) y la de soporte. */
 	@Transactional
 	public PagoResponse confirmar(Usuario solicitante, Long id, String referenciaPasarela) {
-		Pago pago = buscarConPermiso(solicitante, id);
+		return aplicarConfirmacion(buscarConPermiso(solicitante, id, true), referenciaPasarela);
+	}
 
+	/**
+	 * Confirmacion que dispara la pasarela (webhook o retorno del checkout). No hay usuario
+	 * que chequear: quien llama ya verifico contra la API de Mercado Pago que el pago esta
+	 * aprobado y que es de este Pago.
+	 */
+	@Transactional
+	public PagoResponse confirmarPorPasarela(Long id, String referenciaPasarela) {
+		Pago pago = pagoRepository.findByIdParaActualizar(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "pago no encontrado"));
+		return aplicarConfirmacion(pago, referenciaPasarela);
+	}
+
+	private PagoResponse aplicarConfirmacion(Pago pago, String referenciaPasarela) {
 		if (pago.getEstado() == EstadoPago.RECHAZADO) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "el pago fue rechazado: no se puede confirmar");
 		}
@@ -87,6 +111,17 @@ public class PagoService {
 		} else if (pago.getConcepto() == ConceptoPago.MEMBRESIA) {
 			// Pago de un plan: lo activa. La duracion depende del tipo (INDIVIDUAL=1 dia, SEMANAL=7, MENSUAL=30).
 			Instant inicio = Instant.now();
+			/*
+			 * Si ya hay un plan vigente, el nuevo arranca cuando termina ese en vez de
+			 * pisarse con el. contratar() ya no deja generar un segundo pago de plan, pero
+			 * puede haber uno pendiente de antes, y si la plata ya se cobro no se tira:
+			 * los dias pagados se respetan.
+			 */
+			Optional<SuscripcionUsuario> vigente = suscripcionUsuarioRepository
+					.findByUsuarioIdAndEstadoAndFechaFinAfter(pago.getUsuario().getId(), EstadoSuscripcion.ACTIVA, inicio);
+			if (vigente.isPresent()) {
+				inicio = vigente.get().getFechaFin();
+			}
 			Instant fin = inicio.plus(pago.getMembresia().getTipo().duracionDias(), ChronoUnit.DAYS);
 			suscripcionUsuarioRepository.save(
 					new SuscripcionUsuario(pago.getUsuario(), pago.getMembresia(), inicio, fin));
@@ -98,15 +133,20 @@ public class PagoService {
 	/** Si el usuario no paga el tiempo extra, el strike sigue ACTIVO: no hay reintento automatico. */
 	@Transactional
 	public PagoResponse rechazar(Usuario solicitante, Long id) {
-		Pago pago = buscarConPermiso(solicitante, id);
+		Pago pago = buscarConPermiso(solicitante, id, true);
 		if (!pago.rechazar() && pago.getEstado() == EstadoPago.PAGADO) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "el pago ya fue confirmado: no se puede rechazar");
 		}
 		return PagoResponse.desde(pago);
 	}
 
-	private Pago buscarConPermiso(Usuario solicitante, Long id) {
-		Pago pago = pagoRepository.findById(id)
+	public Pago buscarConPermiso(Usuario solicitante, Long id) {
+		return buscarConPermiso(solicitante, id, false);
+	}
+
+	/** bloquear: para lo que cambia el estado del pago (ver PagoRepository.findByIdParaActualizar). */
+	private Pago buscarConPermiso(Usuario solicitante, Long id, boolean bloquear) {
+		Pago pago = (bloquear ? pagoRepository.findByIdParaActualizar(id) : pagoRepository.findById(id))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "pago no encontrado"));
 
 		boolean esDueño = pago.getUsuario().getId().equals(solicitante.getId());

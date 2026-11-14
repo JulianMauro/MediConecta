@@ -8,7 +8,7 @@ export interface AdminContexto {
 }
 
 /**
- * Las seis secciones agrupadas por lo que administran, y dentro de cada grupo
+ * Las secciones agrupadas por lo que administran, y dentro de cada grupo
  * en el orden en que se usan de verdad.
  *
  * Antes eran una lista plana en el orden en que se fueron programando, y el
@@ -36,6 +36,10 @@ const GRUPOS = [
 	{
 		titulo: 'Comercial',
 		secciones: [{ to: 'membresias', label: 'Membresías', desc: 'Planes que se ofrecen' }],
+	},
+	{
+		titulo: 'Cuentas',
+		secciones: [{ to: 'usuarios', label: 'Usuarios', desc: 'Altas de clientes y admins' }],
 	},
 ];
 

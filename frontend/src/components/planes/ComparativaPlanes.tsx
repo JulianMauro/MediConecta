@@ -6,6 +6,12 @@ interface Props {
 	onContratar?: (membresiaId: number) => void;
 	contratando?: number | null;
 	deshabilitado?: boolean;
+	/**
+	 * Plan que ya tiene un pago pendiente. Su boton pasa a ser "Pagar" (el backend
+	 * devuelve ese mismo pago) y el de los demas planes se deshabilita: no se puede
+	 * contratar otro hasta pagar o cancelar ese.
+	 */
+	pendienteId?: number | null;
 }
 
 /** Cada fila es un atributo comparable entre planes, no un plan. */
@@ -26,7 +32,29 @@ const ATRIBUTOS: { etiqueta: string; valor: (m: MembresiaResponse) => string }[]
  * en la misma fila para todos los planes, que es lo que la persona necesita comparar.
  * Estructura tomada de la pagina de planes de Citi Bike.
  */
-export function ComparativaPlanes({ membresias, onContratar, contratando, deshabilitado }: Props) {
+export function ComparativaPlanes({ membresias, onContratar, contratando, deshabilitado, pendienteId }: Props) {
+	/*
+	 * Mientras se genera un pago se deshabilitan TODOS los botones, no solo el del
+	 * plan tocado: antes se podia tocar otro plan en el medio y salian dos pagos.
+	 */
+	const botonContratar = (m: MembresiaResponse) =>
+		onContratar && (
+			<button
+				type="button"
+				onClick={() => onContratar(m.id)}
+				disabled={
+					deshabilitado || contratando != null || (pendienteId != null && pendienteId !== m.id)
+				}
+				aria-busy={contratando === m.id}
+			>
+				{contratando === m.id
+					? 'Generando pago…'
+					: pendienteId === m.id
+						? `Pagar ${m.nombre}`
+						: `Contratar ${m.nombre}`}
+			</button>
+		);
+
 	if (membresias.length === 0) {
 		return <p className="ayuda">Todavía no hay planes disponibles para contratar — hablalo con un admin.</p>;
 	}
@@ -61,15 +89,7 @@ export function ComparativaPlanes({ membresias, onContratar, contratando, deshab
 								</div>
 							))}
 						</dl>
-						{onContratar && (
-							<button
-								type="button"
-								onClick={() => onContratar(m.id)}
-								disabled={deshabilitado || contratando === m.id}
-							>
-								{contratando === m.id ? 'Generando pago…' : `Contratar ${m.nombre}`}
-							</button>
-						)}
+						{botonContratar(m)}
 					</li>
 				))}
 			</ul>
@@ -108,15 +128,7 @@ export function ComparativaPlanes({ membresias, onContratar, contratando, deshab
 									<span className="solo-lectores">Contratar</span>
 								</th>
 								{membresias.map((m) => (
-									<td key={m.id}>
-										<button
-											type="button"
-											onClick={() => onContratar(m.id)}
-											disabled={deshabilitado || contratando === m.id}
-										>
-											{contratando === m.id ? 'Generando pago…' : `Contratar ${m.nombre}`}
-										</button>
-									</td>
+									<td key={m.id}>{botonContratar(m)}</td>
 								))}
 							</tr>
 						</tfoot>

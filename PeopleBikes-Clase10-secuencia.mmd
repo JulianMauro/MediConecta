@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor U as Usuario
+    participant API as API REST PeopleBikes
+    participant SOAP as Sistema legado (SOAP)
+    participant MQ as ActiveMQ (tickets.nuevos)
+    participant PUSH as Servicio push (REST)
+
+    rect rgb(243, 232, 255)
+    Note over U,SOAP: Tramo sincrónico
+    U->>API: POST /api/v1/tickets
+    API->>SOAP: registrarIncidencia
+    SOAP-->>API: nro de incidencia
+    Note right of API: guarda el ticket en la base
+    API-->>U: 201 Created
+    end
+
+    rect rgb(236, 253, 245)
+    Note over API,PUSH: Tramo asincrónico
+    API-)MQ: evento TicketCreado
+    MQ-)PUSH: consumidor: POST /push (avisa a los admins)
+    end

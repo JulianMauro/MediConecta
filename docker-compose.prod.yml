@@ -1,0 +1,150 @@
+# Despliegue en un servidor real (VPS con Docker). Ver DEPLOY.md.
+#
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Diferencias con docker-compose.yml (el de la clase / la PC):
+#   - Entra por Caddy, que saca y renueva solo el certificado HTTPS de Let's Encrypt
+#     para el dominio. Nada de certificado autofirmado ni aviso en el celular.
+#   - Solo Caddy publica puertos (80 y 443). La base, el broker, el backend y el
+#     nginx del front quedan en la red interna, sin ningun puerto hacia afuera.
+#   - Sin pgAdmin: en un servidor publico seria una consola de la base expuesta.
+#   - Backend con el perfil "prod": sin defaults de desarrollo. Si falta un secreto
+#     o quedo uno de ejemplo, la app NO arranca (ValidacionSecretosConfig).
+#   - restart: unless-stopped y limites de memoria, para que entre en un VPS de 2 GB.
+#
+# Todas las variables salen del .env del servidor (copiar .env.prod.example).
+
+name: peoplebikes
+
+services:
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-peoplebikes}
+      POSTGRES_USER: ${POSTGRES_USER:-peoplebikes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en el .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-peoplebikes} -d ${POSTGRES_DB:-peoplebikes}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    mem_limit: 384m
+
+  activemq:
+    image: apache/activemq-classic:6.1.6
+    restart: unless-stopped
+    environment:
+      # OJO: la imagen apache/activemq-classic ignora ACTIVEMQ_ADMIN_LOGIN/PASSWORD
+      # (los que usa docker-compose.yml). Las que lee su entrypoint son estas:
+      #   CONNECTION_* -> activa usuario y clave para conectarse al broker (61616).
+      #   WEB_*        -> clave de la consola web y de la API (8161).
+      # Sin ellas el broker acepta conexiones sin clave y la consola queda en admin/admin.
+      # La clave va por sed al configurar: solo letras y numeros (openssl rand -hex).
+      ACTIVEMQ_CONNECTION_USER: ${ACTIVEMQ_USER:-peoplebikes}
+      ACTIVEMQ_CONNECTION_PASSWORD: ${ACTIVEMQ_PASSWORD:?falta ACTIVEMQ_PASSWORD en el .env}
+      # El usuario de la consola queda "admin" a proposito: si se le cambia el nombre,
+      # la imagen no actualiza groups.properties y la consola responde 403 (y con ella
+      # el healthcheck). La consola no se publica: solo cambia la clave.
+      ACTIVEMQ_WEB_USER: admin
+      ACTIVEMQ_WEB_PASSWORD: ${ACTIVEMQ_PASSWORD}
+      # La imagen trae ACTIVEMQ_OPTS fijo con -Xmx1G (y ACTIVEMQ_OPTS_MEMORY no lo
+      # pisa): se reemplaza entero para que el broker entre en un VPS de 2 GB.
+      ACTIVEMQ_OPTS: "-Xms64M -Xmx256M -Djava.util.logging.config.file=logging.properties -Djava.security.auth.login.config=/opt/apache-activemq/conf/login.config -Djetty.host=0.0.0.0"
+    volumes:
+      # Los mensajes persistentes (tickets, chat) sobreviven a reiniciar el broker.
+      - activemq_data:/opt/apache-activemq/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -u admin:$${ACTIVEMQ_WEB_PASSWORD} http://localhost:8161/admin/xml/queues.jsp || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    mem_limit: 448m
+
+  backend:
+    build: .
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-peoplebikes}
+      DATABASE_USERNAME: ${POSTGRES_USER:-peoplebikes}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      ACTIVEMQ_USER: ${ACTIVEMQ_USER:-peoplebikes}
+      ACTIVEMQ_PASSWORD: ${ACTIVEMQ_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?falta JWT_SECRET en el .env (openssl rand -base64 64)}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?falta ADMIN_EMAIL en el .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?falta ADMIN_PASSWORD en el .env}
+      # Opcional: sin SUPERADMIN_EMAIL no se crea el superadmin (Migration Manager).
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
+      # El navegador habla con el mismo dominio (nginx saca el Origin), pero el perfil
+      # prod exige una lista sin localhost: va el dominio real.
+      CORS_ALLOWED_ORIGINS: https://${DOMINIO:?falta DOMINIO en el .env}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      LOGIN_MAX_INTENTOS: ${LOGIN_MAX_INTENTOS:-5}
+      # Mercado Pago. Sin MP_ACCESS_TOKEN los pagos quedan en modo simulado.
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      MP_WEBHOOK_SECRET: ${MP_WEBHOOK_SECRET:-}
+      # Con dominio publico el webhook llega directo: no hace falta tunel.
+      MP_NOTIFICATION_URL: https://${DOMINIO}/api/pagos/webhook/mercadopago
+      MP_FRONTEND_URL: https://${DOMINIO}
+      # 75% del limite del contenedor (mem_limit), no de la RAM de toda la maquina.
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      activemq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    mem_limit: 768m
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # La config de nginx para ir detras de Caddy (sin certificado propio).
+        NGINX_CONF: nginx.prod.conf
+        VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 64m
+
+  caddy:
+    # La unica puerta de entrada. Con un dominio que apunte a este servidor, saca el
+    # certificado de Let's Encrypt al arrancar y lo renueva solo.
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "${PUERTO_HTTP:-80}:80"
+      - "${PUERTO_HTTPS:-443}:443"
+      - "${PUERTO_HTTPS:-443}:443/udp"
+    environment:
+      DOMINIO: ${DOMINIO}
+      ACME_EMAIL: ${ACME_EMAIL:?falta ACME_EMAIL en el .env (Let's Encrypt avisa ahi si el certificado tiene problemas)}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Aca quedan los certificados: sin este volumen se pedirian de nuevo en cada
+      # reinicio y Let's Encrypt corta despues de unos pocos intentos por semana.
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+    mem_limit: 128m
+
+volumes:
+  postgres_data:
+  activemq_data:
+  caddy_data:
+  caddy_config:

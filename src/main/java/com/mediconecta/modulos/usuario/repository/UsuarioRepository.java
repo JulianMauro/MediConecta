@@ -5,13 +5,26 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.mediconecta.modulos.usuario.entity.Usuario;
 
+import jakarta.persistence.LockModeType;
+
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
+
+	/**
+	 * Bloquea la fila del usuario hasta el fin de la transaccion. Serializa las
+	 * operaciones de un mismo usuario que tienen que ver "lo que ya hay" antes de crear
+	 * algo nuevo (ej. contratar un plan): dos requests simultaneos no pueden pasar los
+	 * dos el chequeo y crear dos pagos.
+	 */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select u from Usuario u where u.id = :id")
+	Optional<Usuario> findByIdParaActualizar(@Param("id") Long id);
 
 	/** Lo usa el login para buscar al usuario por su email. */
 	Optional<Usuario> findByEmail(String email);

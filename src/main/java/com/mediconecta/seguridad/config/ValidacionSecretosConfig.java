@@ -35,14 +35,20 @@ public class ValidacionSecretosConfig {
 	private final String jwtSecret;
 	private final String adminPassword;
 	private final List<String> corsAllowedOrigins;
+	private final String mpAccessToken;
+	private final String mpWebhookSecret;
 
 	public ValidacionSecretosConfig(
 			@Value("${app.jwt.secret}") String jwtSecret,
 			@Value("${app.admin-inicial.password}") String adminPassword,
-			@Value("${app.cors.allowed-origins}") List<String> corsAllowedOrigins) {
+			@Value("${app.cors.allowed-origins}") List<String> corsAllowedOrigins,
+			@Value("${app.mercadopago.access-token:}") String mpAccessToken,
+			@Value("${app.mercadopago.webhook-secret:}") String mpWebhookSecret) {
 		this.jwtSecret = jwtSecret;
 		this.adminPassword = adminPassword;
 		this.corsAllowedOrigins = corsAllowedOrigins;
+		this.mpAccessToken = mpAccessToken;
+		this.mpWebhookSecret = mpWebhookSecret;
 	}
 
 	@EventListener(ApplicationReadyEvent.class)
@@ -63,6 +69,11 @@ public class ValidacionSecretosConfig {
 		if (corsAllowedOrigins.stream().anyMatch(o -> o.contains("localhost") || "*".equals(o.trim()))) {
 			problemas.add("CORS_ALLOWED_ORIGINS incluye localhost o '*'. En produccion van solo los dominios reales "
 					+ "del frontend. Actual: " + corsAllowedOrigins);
+		}
+
+		if (!mpAccessToken.isBlank() && mpWebhookSecret.isBlank()) {
+			problemas.add("MP_ACCESS_TOKEN esta configurado pero MP_WEBHOOK_SECRET no: los webhooks de Mercado Pago "
+					+ "se aceptarian sin validar la firma. Copiá la clave secreta del panel de Webhooks.");
 		}
 
 		if (!problemas.isEmpty()) {

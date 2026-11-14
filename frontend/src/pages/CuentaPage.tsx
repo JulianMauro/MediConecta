@@ -41,10 +41,12 @@ export function CuentaPage() {
 
 	// Confirmar/rechazar un pago puede activar o frenar la suscripción y saldar un strike
 	// de tiempo extra: recargamos "Suscripción" y los strikes (tabla y contador).
-	const confirmarPago = useCallback(
+	// Con Mercado Pago, pagar saca de la pagina (al volver se recarga todo solo).
+	const pagarPago = useCallback(
 		async (id: number) => {
-			await pagos.confirmar(id);
-			await Promise.all([suscripcion.recargar(), strikes.recargar()]);
+			if (await pagos.pagar(id)) {
+				await Promise.all([suscripcion.recargar(), strikes.recargar()]);
+			}
 		},
 		[pagos, suscripcion, strikes],
 	);
@@ -78,6 +80,7 @@ export function CuentaPage() {
 					membresias={suscripcion.membresias}
 					suscripciones={suscripcion.suscripciones}
 					planVigente={suscripcion.planVigente}
+					pagoPendiente={suscripcion.pagoPendiente}
 					mensaje={suscripcion.mensaje}
 					error={suscripcion.error}
 					contratando={suscripcion.contratando}
@@ -87,7 +90,8 @@ export function CuentaPage() {
 				<PagosSection
 					pagos={pagos.pagos}
 					error={pagos.error}
-					confirmar={confirmarPago}
+					procesando={pagos.procesando}
+					pagar={pagarPago}
 					rechazar={rechazarPago}
 				/>
 				<StrikesSection strikes={strikes.strikes} />

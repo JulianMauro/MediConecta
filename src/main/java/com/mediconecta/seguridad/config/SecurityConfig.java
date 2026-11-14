@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
@@ -90,6 +91,10 @@ public class SecurityConfig {
 									"/api/auth/refresh",
 									"/api/ping",
 									"/actuator/health")
+							.permitAll()
+							// Lo llama Mercado Pago, que no tiene JWT. Se autentica por la firma
+							// x-signature y el pago se re-consulta a la API de MP (ver MercadoPagoController).
+							.requestMatchers(HttpMethod.POST, "/api/pagos/webhook/mercadopago")
 							.permitAll();
 
 					// La consola H2 se abre SOLO con el perfil h2. Si esta regla fuera

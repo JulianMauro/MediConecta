@@ -69,8 +69,8 @@ export const fondo = crearPreferencia('fondo', 'peoplebikes:fondo', [
 ]);
 
 export const tarjeta = crearPreferencia('tarjeta', 'peoplebikes:tarjeta', [
-	{ valor: 'normal', etiqueta: 'Normal' },
 	{ valor: 'ticket', etiqueta: 'Ticket' },
+	{ valor: 'normal', etiqueta: 'Normal' },
 ]);
 
 /** Deja el documento con lo ya elegido. Se llama antes del primer render. */

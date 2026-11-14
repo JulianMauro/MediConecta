@@ -37,6 +37,10 @@ RUN apk add --no-cache openssl \
 		-subj "/CN=PeopleBikes clase" \
 	&& apk del openssl
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# nginx.conf: clase / PC (https con el certificado de arriba).
+# nginx.prod.conf: produccion, detras de Caddy (docker-compose.prod.yml lo elige).
+ARG NGINX_CONF=nginx.conf
+COPY ${NGINX_CONF} /etc/nginx/conf.d/default.conf
+COPY nginx-headers.conf /etc/nginx/snippets/headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80 443

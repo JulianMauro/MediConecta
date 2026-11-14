@@ -34,11 +34,12 @@ public class UsuarioController {
 		this.usuarioService = usuarioService;
 	}
 
-	/** Alta de usuario. Solo un ADMIN puede crear usuarios. */
+	/** Alta de usuario. Solo un ADMIN puede crear usuarios, y por lo tanto otros ADMIN. */
 	@PostMapping
 	@PreAuthorize("hasRole('ADMIN')")
-	public ResponseEntity<UsuarioResponse> crear(@Valid @RequestBody UsuarioRequest request) {
-		UsuarioResponse response = usuarioService.crear(request);
+	public ResponseEntity<UsuarioResponse> crear(@AuthenticationPrincipal UserPrincipal principal,
+			@Valid @RequestBody UsuarioRequest request) {
+		UsuarioResponse response = usuarioService.crear(principal, request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 

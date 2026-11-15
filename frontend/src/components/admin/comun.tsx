@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ApiError } from '../../api/client';
+import '../../styles/admin-extra.css';
 
 /**
  * Piezas chicas que comparten las pantallas nuevas del panel (operación de flota, comercial,

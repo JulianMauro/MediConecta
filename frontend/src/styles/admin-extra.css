@@ -1,0 +1,76 @@
+/* Piezas compartidas de las pantallas nuevas del panel (operación, pagos, datos, auditoría...). */
+
+.pestanas-admin {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0.75rem 0 1.25rem;
+}
+
+.filtros-admin {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.75rem 1rem;
+	margin-bottom: 1rem;
+}
+
+.filtros-admin .campo {
+	margin: 0;
+	min-width: 9rem;
+}
+
+.paginador {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+	margin-top: 0.75rem;
+}
+
+.panel-vista > h3 {
+	margin: 1.25rem 0 0.5rem;
+	font-size: 1.05rem;
+}
+
+.panel-vista .tarjeta-encabezado {
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
+.buscador-global {
+	display: flex;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+.buscador-global input {
+	flex: 1;
+	min-width: 0;
+}
+
+.resultados-busqueda {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 0.5rem;
+}
+
+.resultados-busqueda li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	justify-content: space-between;
+}
+
+.ficha-grilla {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+	gap: 1rem;
+}
+
+.ficha-grilla > section {
+	min-width: 0;
+}

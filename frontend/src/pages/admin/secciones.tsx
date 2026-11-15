@@ -6,6 +6,7 @@ import { BicicletasSection } from '../../components/admin/BicicletasSection';
 import { MembresiasSection } from '../../components/admin/MembresiasSection';
 import { MovimientosSection } from '../../components/admin/MovimientosSection';
 import { CuponesSection } from '../../components/admin/CuponesSection';
+import { PagosAdminSection } from '../../components/admin/PagosAdminSection';
 import { OperacionFlota } from '../../components/admin/OperacionFlota';
 import { QrSection } from '../../components/admin/QrSection';
 import { UsuariosSection } from '../../components/admin/UsuariosSection';
@@ -53,4 +54,8 @@ export function AdminOperacion() {
 
 export function AdminCupones() {
 	return <CuponesSection />;
+}
+
+export function AdminPagos() {
+	return <PagosAdminSection />;
 }

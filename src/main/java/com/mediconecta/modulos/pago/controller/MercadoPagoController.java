@@ -20,8 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.mediconecta.modulos.pago.dto.CheckoutResponse;
 import com.mediconecta.modulos.pago.dto.PasarelaResponse;
 import com.mediconecta.modulos.pago.dto.SincronizacionPagoResponse;
+import com.mediconecta.modulos.pago.entity.ResultadoWebhook;
 import com.mediconecta.modulos.pago.mercadopago.FirmaWebhookMercadoPago;
 import com.mediconecta.modulos.pago.mercadopago.MercadoPagoService;
+import com.mediconecta.modulos.pago.service.WebhookLogService;
 import com.mediconecta.modulos.usuario.entity.Usuario;
 import com.mediconecta.modulos.usuario.repository.UsuarioRepository;
 import com.mediconecta.seguridad.UserPrincipal;
@@ -36,12 +38,14 @@ public class MercadoPagoController {
 	private final MercadoPagoService mercadoPagoService;
 	private final FirmaWebhookMercadoPago firmaWebhook;
 	private final UsuarioRepository usuarioRepository;
+	private final WebhookLogService webhookLogService;
 
 	public MercadoPagoController(MercadoPagoService mercadoPagoService, FirmaWebhookMercadoPago firmaWebhook,
-			UsuarioRepository usuarioRepository) {
+			UsuarioRepository usuarioRepository, WebhookLogService webhookLogService) {
 		this.mercadoPagoService = mercadoPagoService;
 		this.firmaWebhook = firmaWebhook;
 		this.usuarioRepository = usuarioRepository;
+		this.webhookLogService = webhookLogService;
 	}
 
 	@GetMapping("/pasarela")
@@ -77,23 +81,39 @@ public class MercadoPagoController {
 			@RequestHeader(value = "x-signature", required = false) String firma,
 			@RequestHeader(value = "x-request-id", required = false) String requestId) {
 		String tipo = primero(query.get("type"), valor(cuerpo, "type"), query.get("topic"));
-		if (!"payment".equals(tipo)) {
-			return ResponseEntity.ok().build();
-		}
-
 		String dataIdQuery = query.get("data.id");
 		String paymentId = primero(dataIdQuery, dataId(cuerpo), query.get("id"));
+
+		// Todo lo que llega queda en la bitacora del panel, incluso lo que se ignora o falla.
+		Long registro = webhookLogService.recibir(tipo, paymentId, requestId);
+
+		if (!"payment".equals(tipo)) {
+			webhookLogService.resolver(registro, ResultadoWebhook.IGNORADO, "No es una notificación de pago");
+			return ResponseEntity.ok().build();
+		}
 		if (paymentId == null || paymentId.isBlank()) {
+			webhookLogService.resolver(registro, ResultadoWebhook.IGNORADO, "No trae el id del pago");
 			return ResponseEntity.ok().build();
 		}
 
 		if (!firmaWebhook.esValida(firma, requestId, dataIdQuery != null ? dataIdQuery : paymentId)) {
 			log.warn("webhook de MP con firma invalida para el pago {}: se rechaza", paymentId);
+			webhookLogService.resolver(registro, ResultadoWebhook.FIRMA_INVALIDA, "La firma x-signature no coincide");
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
 
 		// Si la API de MP falla, la excepcion sale como 500 y MP reintenta mas tarde.
-		mercadoPagoService.procesarNotificacion(paymentId);
+		try {
+			if (!mercadoPagoService.habilitado()) {
+				webhookLogService.resolver(registro, ResultadoWebhook.IGNORADO, "Mercado Pago no está configurado en esta app");
+				return ResponseEntity.ok().build();
+			}
+			mercadoPagoService.procesarNotificacion(paymentId);
+			webhookLogService.resolver(registro, ResultadoWebhook.PROCESADO, "Consultado en Mercado Pago y aplicado");
+		} catch (RuntimeException e) {
+			webhookLogService.resolver(registro, ResultadoWebhook.ERROR, String.valueOf(e.getMessage()));
+			throw e;
+		}
 		return ResponseEntity.ok().build();
 	}
 

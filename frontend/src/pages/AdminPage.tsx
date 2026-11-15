@@ -46,6 +46,7 @@ const GRUPOS = [
 		secciones: [
 			{ to: 'membresias', label: 'Membresías', desc: 'Planes que se ofrecen' },
 			{ to: 'cupones', label: 'Cupones', desc: 'Descuentos y códigos' },
+			{ to: 'pagos', label: 'Pagos', desc: 'Cobros, reembolsos, conciliación' },
 		],
 	},
 	{

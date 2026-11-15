@@ -12,17 +12,19 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import com.mediconecta.modulos.membresia.entity.Membresia;
+import com.mediconecta.modulos.membresia.entity.SuscripcionUsuario;
 import com.mediconecta.modulos.usuario.entity.Usuario;
 import com.mediconecta.modulos.viaje.entity.Viaje;
 
 
 @Entity
-@Table(name = "pago")
+@Table(name = "pago", indexes = @Index(name = "idx_pago_estado_resolucion", columnList = "estado, fecha_resolucion"))
 public class Pago {
 
 	@Id
@@ -75,6 +77,21 @@ public class Pago {
 	/** Ultima preferencia de Checkout Pro creada para este pago. */
 	@Column(name = "preferencia_id", length = 100)
 	private String preferenciaId;
+
+	/** La suscripcion que activo este pago (solo en pagos de MEMBRESIA ya confirmados). */
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "suscripcion_id")
+	private SuscripcionUsuario suscripcion;
+
+	@Column(name = "fecha_reembolso")
+	private Instant fechaReembolso;
+
+	@Column(name = "motivo_reembolso", length = 300)
+	private String motivoReembolso;
+
+	/** Id del reembolso en la pasarela. Null si se devolvio fuera de Mercado Pago (modo simulado, plata en mano). */
+	@Column(name = "referencia_reembolso", length = 100)
+	private String referenciaReembolso;
 
 	protected Pago() {
 	}
@@ -130,6 +147,24 @@ public class Pago {
 		this.fechaResolucion = Instant.now();
 	}
 
+	/**
+	 * Devuelve la plata de un pago ya cobrado. Solo un PAGADO se reembolsa; el pago queda
+	 * REEMBOLSADO para siempre (no vuelve a PAGADO). referencia: id del reembolso en la pasarela.
+	 */
+	public void reembolsar(String motivo, String referencia) {
+		if (this.estado != EstadoPago.PAGADO) {
+			throw new IllegalStateException("solo se reembolsa un pago PAGADO: el " + id + " esta " + estado);
+		}
+		this.estado = EstadoPago.REEMBOLSADO;
+		this.motivoReembolso = motivo;
+		this.referenciaReembolso = referencia;
+		this.fechaReembolso = Instant.now();
+	}
+
+	public void asociarSuscripcion(SuscripcionUsuario suscripcion) {
+		this.suscripcion = suscripcion;
+	}
+
 	/** Corrige el importe de un cobro pendiente (ej. soporte acorto el viaje y bajo el exceso). */
 	public void ajustarMonto(BigDecimal nuevoMonto) {
 		if (this.estado != EstadoPago.PENDIENTE) {
@@ -152,6 +187,22 @@ public class Pago {
 
 	public Long getId() {
 		return id;
+	}
+
+	public SuscripcionUsuario getSuscripcion() {
+		return suscripcion;
+	}
+
+	public Instant getFechaReembolso() {
+		return fechaReembolso;
+	}
+
+	public String getMotivoReembolso() {
+		return motivoReembolso;
+	}
+
+	public String getReferenciaReembolso() {
+		return referenciaReembolso;
 	}
 
 	public String getReferenciaExterna() {

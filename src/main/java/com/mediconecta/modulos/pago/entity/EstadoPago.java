@@ -7,5 +7,7 @@ public enum EstadoPago {
 	PAGADO,
 	RECHAZADO,
 	/** Soporte cancelo el cobro (al anular el strike que lo genero). Ya no se puede pagar. */
-	ANULADO
+	ANULADO,
+	/** Se cobro y despues se devolvio la plata (desde el panel de pagos). */
+	REEMBOLSADO
 }

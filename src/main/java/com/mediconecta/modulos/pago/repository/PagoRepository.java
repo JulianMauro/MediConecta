@@ -14,7 +14,7 @@ import com.mediconecta.modulos.pago.entity.Pago;
 
 import jakarta.persistence.LockModeType;
 
-public interface PagoRepository extends JpaRepository<Pago, Long> {
+public interface PagoRepository extends JpaRepository<Pago, Long>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Pago> {
 
 	List<Pago> findByUsuarioIdAndEstado(Long usuarioId, EstadoPago estado);
 

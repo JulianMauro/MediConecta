@@ -94,6 +94,10 @@ public class PagoService {
 		if (pago.getEstado() == EstadoPago.ANULADO) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "el pago fue anulado por soporte: no hay nada que pagar");
 		}
+		// Un pago devuelto no vuelve a PAGADO: si el cliente quiere el plan, tiene que pagar de nuevo.
+		if (pago.getEstado() == EstadoPago.REEMBOLSADO) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "el pago fue reembolsado: no se puede confirmar");
+		}
 
 		/*
 		 * Si ya estaba pagado, se devuelve el estado actual sin volver a aplicar los
@@ -123,8 +127,9 @@ public class PagoService {
 				inicio = vigente.get().getFechaFin();
 			}
 			Instant fin = inicio.plus(pago.getMembresia().getTipo().duracionDias(), ChronoUnit.DAYS);
-			suscripcionUsuarioRepository.save(
+			SuscripcionUsuario nueva = suscripcionUsuarioRepository.save(
 					new SuscripcionUsuario(pago.getUsuario(), pago.getMembresia(), inicio, fin));
+			pago.asociarSuscripcion(nueva);
 		}
 
 		return PagoResponse.desde(pago);

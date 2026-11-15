@@ -180,7 +180,8 @@ public class MercadoPagoService {
 					mp.id(), mp.monto(), mp.moneda(), pago.getId(), pago.getMonto(), MONEDA);
 			return;
 		}
-		if (pago.getEstado() == EstadoPago.ANULADO || pago.getEstado() == EstadoPago.RECHAZADO) {
+		if (pago.getEstado() == EstadoPago.ANULADO || pago.getEstado() == EstadoPago.RECHAZADO
+				|| pago.getEstado() == EstadoPago.REEMBOLSADO) {
 			log.error("pago de MP {} aprobado pero el pago {} esta {}: hay que devolver la plata desde el panel de MP",
 					mp.id(), pago.getId(), pago.getEstado());
 			return;

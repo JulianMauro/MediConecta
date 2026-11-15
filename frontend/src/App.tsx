@@ -23,6 +23,7 @@ import {
 	AdminMembresias,
 	AdminMovimientos,
 	AdminOperacion,
+	AdminPagos,
 	AdminQr,
 	AdminUsuarios,
 } from './pages/admin/secciones';
@@ -127,6 +128,7 @@ export default function App() {
 							<Route path="movimientos" element={<AdminMovimientos />} />
 							<Route path="operacion" element={<AdminOperacion />} />
 							<Route path="cupones" element={<AdminCupones />} />
+							<Route path="pagos" element={<AdminPagos />} />
 							<Route path="membresias" element={<AdminMembresias />} />
 							<Route path="qr" element={<AdminQr />} />
 							<Route path="usuarios" element={<AdminUsuarios />} />

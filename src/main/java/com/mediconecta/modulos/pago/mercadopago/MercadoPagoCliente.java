@@ -88,6 +88,21 @@ public class MercadoPagoCliente {
 		}
 	}
 
+	/**
+	 * POST /v1/payments/{id}/refunds sin monto = reembolso total. Devuelve el id del reembolso.
+	 * La clave de idempotencia evita devolver dos veces si el request se repite.
+	 */
+	public String reembolsar(String paymentId) {
+		Map<String, Object> respuesta = restClient.post()
+				.uri("/v1/payments/{id}/refunds", paymentId)
+				.header("X-Idempotency-Key", "peoplebikes-refund-" + paymentId)
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(Map.of())
+				.retrieve()
+				.body(JSON);
+		return respuesta != null ? texto(respuesta.get("id")) : null;
+	}
+
 	/** GET /v1/payments/search: los intentos de pago de una external_reference, el mas nuevo primero. */
 	public List<PagoMercadoPago> buscarPagos(String referenciaExterna) {
 		Map<String, Object> respuesta = restClient.get()

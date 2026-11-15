@@ -7,5 +7,9 @@ public enum TipoNotificacion {
 	STRIKE,
 	BLOQUEO,
 	/** Algo que hizo un admin desde un ticket (cerrar el viaje, anular un strike, desbloquear...). */
-	SOPORTE
+	SOPORTE,
+	/** Su plan vence en pocos dias. Lo manda el job de vencimientos. */
+	PLAN_POR_VENCER,
+	/** Su plan llego a su fecha de fin y paso a VENCIDA. */
+	PLAN_VENCIDO
 }

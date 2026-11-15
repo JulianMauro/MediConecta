@@ -229,7 +229,13 @@ export interface StrikeResponse {
 
 // ---- notificacion ----
 
-export type TipoNotificacion = 'TIEMPO_EXTRA' | 'STRIKE' | 'BLOQUEO' | 'SOPORTE';
+export type TipoNotificacion =
+	| 'TIEMPO_EXTRA'
+	| 'STRIKE'
+	| 'BLOQUEO'
+	| 'SOPORTE'
+	| 'PLAN_POR_VENCER'
+	| 'PLAN_VENCIDO';
 
 export interface NotificacionResponse {
 	id: number;

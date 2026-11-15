@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.mediconecta.modulos.membresia.entity.EstadoSuscripcion;
 import com.mediconecta.modulos.membresia.entity.SuscripcionUsuario;
@@ -20,4 +22,16 @@ public interface SuscripcionUsuarioRepository extends JpaRepository<SuscripcionU
 			Instant ahora);
 
 	List<SuscripcionUsuario> findByUsuarioId(Long usuarioId);
+
+	/** Suscripciones que siguen ACTIVA pero cuya fecha de fin ya paso: hay que pasarlas a VENCIDA. */
+	@Query("select s from SuscripcionUsuario s join fetch s.usuario join fetch s.membresia "
+			+ "where s.estado = com.mediconecta.modulos.membresia.entity.EstadoSuscripcion.ACTIVA and s.fechaFin <= :ahora")
+	List<SuscripcionUsuario> vencidasAl(@Param("ahora") Instant ahora);
+
+	/** Planes ya en curso que vencen antes del limite y a cuyo usuario todavia no se le aviso. */
+	@Query("select s from SuscripcionUsuario s join fetch s.usuario join fetch s.membresia "
+			+ "where s.estado = com.mediconecta.modulos.membresia.entity.EstadoSuscripcion.ACTIVA "
+			+ "and s.fechaInicio <= :ahora and s.fechaFin > :ahora and s.fechaFin <= :limite "
+			+ "and s.avisoVencimientoEnviado = false")
+	List<SuscripcionUsuario> porVencerSinAviso(@Param("ahora") Instant ahora, @Param("limite") Instant limite);
 }

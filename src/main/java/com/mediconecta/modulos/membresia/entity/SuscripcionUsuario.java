@@ -50,6 +50,10 @@ public class SuscripcionUsuario {
 	@Column(nullable = false, length = 20)
 	private EstadoSuscripcion estado;
 
+	/** Ya se le aviso al usuario que el plan esta por vencer: el aviso sale una sola vez por suscripcion. */
+	@Column(name = "aviso_vencimiento_enviado", nullable = false, columnDefinition = "boolean default false not null")
+	private boolean avisoVencimientoEnviado;
+
 	protected SuscripcionUsuario() {
 	}
 
@@ -67,6 +71,14 @@ public class SuscripcionUsuario {
 
 	public void vencer() {
 		this.estado = EstadoSuscripcion.VENCIDA;
+	}
+
+	public void marcarAvisoVencimientoEnviado() {
+		this.avisoVencimientoEnviado = true;
+	}
+
+	public boolean isAvisoVencimientoEnviado() {
+		return avisoVencimientoEnviado;
 	}
 
 	public Long getId() {

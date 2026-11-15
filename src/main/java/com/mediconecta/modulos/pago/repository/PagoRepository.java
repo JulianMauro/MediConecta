@@ -22,6 +22,9 @@ public interface PagoRepository extends JpaRepository<Pago, Long>, org.springfra
 
 	List<Pago> findByUsuarioIdOrderByFechaCreacionDesc(Long usuarioId);
 
+	List<Pago> findTop5ByReferenciaPasarelaContainingIgnoreCaseOrReferenciaExternaContainingIgnoreCase(String a,
+			String b);
+
 	Optional<Pago> findByReferenciaExterna(String referenciaExterna);
 
 	/**

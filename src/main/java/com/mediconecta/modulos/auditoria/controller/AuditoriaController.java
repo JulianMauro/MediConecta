@@ -13,7 +13,7 @@ import com.mediconecta.modulos.auditoria.service.AuditoriaService;
 
 @RestController
 @RequestMapping("/api/admin/auditoria")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasRole('AUDITOR')")
 public class AuditoriaController {
 
 	private final AuditoriaService auditoriaService;

@@ -35,6 +35,12 @@ public class Almacen {
 		this.capacidad = capacidad;
 	}
 
+	public void actualizar(String nombre, String direccion, int capacidad) {
+		this.nombre = nombre;
+		this.direccion = direccion;
+		this.capacidad = capacidad;
+	}
+
 	public Long getId() {
 		return id;
 	}

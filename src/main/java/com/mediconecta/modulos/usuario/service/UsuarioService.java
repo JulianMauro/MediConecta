@@ -46,9 +46,9 @@ public class UsuarioService {
 	@Transactional
 	public UsuarioResponse crear(UserPrincipal creador, UsuarioRequest request) {
 		rechazarSuperadmin(request.rol());
-		if (request.rol() == Rol.ADMIN && !esPasswordFuerte(request.password())) {
+		if (request.rol() != Rol.CLIENTE && !esPasswordFuerte(request.password())) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-					"la password de un admin debe tener al menos " + ADMIN_PASSWORD_MIN_LARGO
+					"la password del personal del panel debe tener al menos " + ADMIN_PASSWORD_MIN_LARGO
 							+ " caracteres, con letras y numeros");
 		}
 
@@ -174,6 +174,15 @@ public class UsuarioService {
 		Usuario usuario = buscar(id);
 		rechazarSiEsSuperadmin(usuario);
 		usuario.desactivar();
+	}
+
+	/** Marca o desmarca una cuenta como de prueba: los reportes la excluyen por defecto. */
+	@Transactional
+	public UsuarioResponse marcarPrueba(Long id, boolean esPrueba) {
+		Usuario usuario = buscar(id);
+		rechazarSiEsSuperadmin(usuario);
+		usuario.marcarPrueba(esPrueba);
+		return UsuarioResponse.desde(usuario);
 	}
 
 	private Usuario buscar(Long id) {

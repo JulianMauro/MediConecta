@@ -17,6 +17,7 @@ export function AlmacenesSection({ onCambio }: Props) {
 	const [form, setForm] = useState(FORM_VACIO);
 	const [error, setError] = useState<string | null>(null);
 	const [guardando, setGuardando] = useState(false);
+	const [editandoId, setEditandoId] = useState<number | null>(null);
 
 	function recargar() {
 		almacenesApi.listar().then(setAlmacenes);
@@ -24,7 +25,26 @@ export function AlmacenesSection({ onCambio }: Props) {
 
 	useEffect(recargar, []);
 
+	function abrirEditar(a: AlmacenResponse) {
+		setEditandoId(a.id);
+		setForm({ nombre: a.nombre, direccion: a.direccion, capacidad: a.capacidad });
+		setError(null);
+		setModalAbierto(true);
+	}
+
+	async function eliminar(a: AlmacenResponse) {
+		if (!window.confirm(`¿Borrar el almacén "${a.nombre}"? Solo se puede si está vacío y sin historial.`)) return;
+		try {
+			await almacenesApi.eliminar(a.id);
+			recargar();
+			onCambio?.();
+		} catch (err) {
+			window.alert(err instanceof ApiError ? err.message : 'no se pudo borrar el almacén');
+		}
+	}
+
 	function abrirCrear() {
+		setEditandoId(null);
 		setForm(FORM_VACIO);
 		setError(null);
 		setModalAbierto(true);
@@ -34,12 +54,16 @@ export function AlmacenesSection({ onCambio }: Props) {
 		setError(null);
 		setGuardando(true);
 		try {
-			await almacenesApi.crear(form);
+			if (editandoId !== null) {
+				await almacenesApi.actualizar(editandoId, form);
+			} else {
+				await almacenesApi.crear(form);
+			}
 			setModalAbierto(false);
 			recargar();
 			onCambio?.();
 		} catch (err) {
-			setError(err instanceof ApiError ? err.message : 'no se pudo crear el almacén');
+			setError(err instanceof ApiError ? err.message : 'no se pudo guardar el almacén');
 		} finally {
 			setGuardando(false);
 		}
@@ -58,7 +82,13 @@ export function AlmacenesSection({ onCambio }: Props) {
 			<ul className="lista-simple">
 				{almacenes.map((a) => (
 					<li key={a.id}>
-						<strong>{a.nombre}</strong> — {a.direccion} <span className="pill">{a.capacidad} lugares</span>
+						<strong>{a.nombre}</strong> — {a.direccion} <span className="pill">{a.capacidad} lugares</span>{' '}
+						<button className="boton-chico" onClick={() => abrirEditar(a)}>
+							Editar
+						</button>{' '}
+						<button className="boton-chico" onClick={() => eliminar(a)}>
+							Borrar
+						</button>
 					</li>
 				))}
 				{almacenes.length === 0 && <li className="ayuda">Todavía no creaste ningún almacén.</li>}
@@ -66,7 +96,7 @@ export function AlmacenesSection({ onCambio }: Props) {
 
 			{modalAbierto && (
 				<Modal
-					title="Nuevo almacén"
+					title={editandoId !== null ? 'Editar almacén' : 'Nuevo almacén'}
 					description="Depósito administrado solo por admins: acá entran las bicis nuevas y las que se retiran de circulación para reparar."
 					onClose={() => setModalAbierto(false)}
 					footer={
@@ -75,7 +105,7 @@ export function AlmacenesSection({ onCambio }: Props) {
 								Cancelar
 							</button>
 							<button onClick={crear} disabled={!form.nombre || !form.direccion || guardando}>
-								{guardando ? 'Creando...' : 'Crear almacén'}
+								{guardando ? 'Guardando...' : editandoId !== null ? 'Guardar cambios' : 'Crear almacén'}
 							</button>
 						</>
 					}

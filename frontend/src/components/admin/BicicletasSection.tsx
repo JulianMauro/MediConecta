@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { bicicletasApi } from '../../api/bicicletas';
 import { almacenesApi } from '../../api/almacenes';
 import { ApiError } from '../../api/client';
@@ -32,6 +33,27 @@ export function BicicletasSection({ refrescarSenal }: Props) {
 	}
 
 	useEffect(recargar, [refrescarSenal]);
+
+	async function renombrar(b: BicicletaResponse) {
+		const nuevo = window.prompt(`Nuevo código para ${b.codigo}:`, b.codigo);
+		if (!nuevo || nuevo.trim() === b.codigo) return;
+		try {
+			await bicicletasApi.renombrar(b.id, nuevo.trim());
+			recargar();
+		} catch (err) {
+			window.alert(err instanceof ApiError ? err.message : 'no se pudo cambiar el código');
+		}
+	}
+
+	async function eliminar(b: BicicletaResponse) {
+		if (!window.confirm(`¿Borrar la bici ${b.codigo}? Solo se puede si nunca hizo viajes ni movimientos.`)) return;
+		try {
+			await bicicletasApi.eliminar(b.id);
+			recargar();
+		} catch (err) {
+			window.alert(err instanceof ApiError ? err.message : 'no se pudo borrar la bicicleta');
+		}
+	}
 
 	function abrirCrear() {
 		setCodigo('');
@@ -78,21 +100,32 @@ export function BicicletasSection({ refrescarSenal }: Props) {
 							<th scope="col" role="columnheader">Código</th>
 							<th scope="col" role="columnheader">Estado</th>
 							<th scope="col" role="columnheader">Ubicación</th>
+							<th scope="col" role="columnheader"><span className="solo-lectores">Acciones</span></th>
 						</tr>
 					</thead>
 					<tbody role="rowgroup">
 						{bicicletas.map((b) => (
 							<tr role="row" key={b.id}>
-								<td role="cell" data-label="Código">{b.codigo}</td>
+								<td role="cell" data-label="Código"><Link to={`/admin/bicicletas/${b.id}`}>{b.codigo}</Link></td>
 								<td role="cell" data-label="Estado">
 									<span className={`pill pill-${b.estado.toLowerCase()}`}>{ESTADO_LABEL[b.estado]}</span>
 								</td>
 								<td role="cell" data-label="Ubicación">{b.anclajeId ? `Anclaje #${b.anclajeId}` : b.almacenId ? `Almacén #${b.almacenId}` : '-'}</td>
+								<td role="cell" className="tabla-acciones">
+									<button className="boton-chico" onClick={() => renombrar(b)}>
+										Cambiar código
+									</button>{' '}
+									{b.almacenId !== null && (
+										<button className="boton-chico" onClick={() => eliminar(b)}>
+											Borrar
+										</button>
+									)}
+								</td>
 							</tr>
 						))}
 						{bicicletas.length === 0 && (
 							<tr role="row">
-								<td role="cell" colSpan={3} className="ayuda">
+								<td role="cell" colSpan={4} className="ayuda">
 									Todavía no hay bicicletas.
 								</td>
 							</tr>

@@ -26,7 +26,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/admin/mantenimiento")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasRole('OPERADOR')")
 public class MantenimientoController {
 
 	private final MantenimientoService mantenimientoService;

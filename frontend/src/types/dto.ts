@@ -5,7 +5,7 @@
 
 // ---- usuario ----
 
-export type Rol = 'SUPERADMIN' | 'ADMIN' | 'CLIENTE';
+export type Rol = 'SUPERADMIN' | 'ADMIN' | 'OPERADOR' | 'FINANZAS' | 'AUDITOR' | 'CLIENTE';
 
 export interface UsuarioResponse {
 	id: number;

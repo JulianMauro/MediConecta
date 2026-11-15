@@ -35,7 +35,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/admin/pagos")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasRole('FINANZAS')")
 public class PagoAdminController {
 
 	private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");

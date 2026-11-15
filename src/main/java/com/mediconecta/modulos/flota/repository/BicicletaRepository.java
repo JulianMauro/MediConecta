@@ -16,6 +16,10 @@ public interface BicicletaRepository extends JpaRepository<Bicicleta, Long> {
 
 	boolean existsByCodigo(String codigo);
 
+	long countByAlmacenId(Long almacenId);
+
+	List<Bicicleta> findTop8ByCodigoContainingIgnoreCase(String texto);
+
 	/** Todas las bicis con su ubicacion cargada (anclaje+estacion o almacen): para los tableros de operacion. */
 	@Query("select b from Bicicleta b left join fetch b.anclaje a left join fetch a.estacion left join fetch b.almacen")
 	List<Bicicleta> findAllConUbicacion();

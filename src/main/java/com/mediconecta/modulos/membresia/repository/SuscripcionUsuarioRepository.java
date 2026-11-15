@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 import com.mediconecta.modulos.membresia.entity.EstadoSuscripcion;
 import com.mediconecta.modulos.membresia.entity.SuscripcionUsuario;
 
-public interface SuscripcionUsuarioRepository extends JpaRepository<SuscripcionUsuario, Long> {
+public interface SuscripcionUsuarioRepository extends JpaRepository<SuscripcionUsuario, Long>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<SuscripcionUsuario> {
 
 	/**
 	 * El plan "vigente ahora": ACTIVA y todavia no vencio segun su fecha. No alcanza con

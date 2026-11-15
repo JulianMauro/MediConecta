@@ -12,7 +12,7 @@ import jakarta.persistence.LockModeType;
 
 import com.mediconecta.modulos.viaje.entity.Viaje;
 
-public interface ViajeRepository extends JpaRepository<Viaje, Long> {
+public interface ViajeRepository extends JpaRepository<Viaje, Long>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Viaje> {
 
 	/** Viaje en curso de un usuario (fechaFin null). Sirve para saber si ya tiene una bici afuera. */
 	Optional<Viaje> findByUsuarioIdAndFechaFinIsNull(Long usuarioId);
@@ -32,6 +32,16 @@ public interface ViajeRepository extends JpaRepository<Viaje, Long> {
 	Optional<Viaje> findParaModificar(Long id);
 
 	List<Viaje> findByUsuarioId(Long usuarioId);
+
+	boolean existsByBicicletaId(Long bicicletaId);
+
+	long countByBicicletaId(Long bicicletaId);
+
+	List<Viaje> findTop15ByBicicletaIdOrderByFechaInicioDesc(Long bicicletaId);
+
+	List<Viaje> findTop15ByUsuarioIdOrderByFechaInicioDesc(Long usuarioId);
+
+	long countByUsuarioId(Long usuarioId);
 
 	/** Los ultimos viajes ya devueltos: el historial que soporte ve del usuario. */
 	List<Viaje> findTop10ByUsuarioIdAndFechaFinIsNotNullOrderByFechaInicioDesc(Long usuarioId);

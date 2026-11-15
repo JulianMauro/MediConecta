@@ -156,6 +156,9 @@ public class SecurityConfig {
 	static RoleHierarchy roleHierarchy() {
 		return RoleHierarchyImpl.withDefaultRolePrefix()
 				.role("SUPERADMIN").implies("ADMIN")
+				.role("ADMIN").implies("OPERADOR", "FINANZAS")
+				.role("OPERADOR").implies("AUDITOR")
+				.role("FINANZAS").implies("AUDITOR")
 				.build();
 	}
 
@@ -202,6 +205,8 @@ public class SecurityConfig {
 		config.setAllowedOrigins(corsAllowedOrigins.stream().map(String::trim).toList());
 		config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 		config.setAllowedHeaders(List.of("*"));
+		// Sin esto el front no puede leer el nombre del archivo de las exportaciones CSV (otro origen).
+		config.setExposedHeaders(List.of("Content-Disposition"));
 		config.setAllowCredentials(true);
 		// Evita repetir el preflight en cada request durante una hora.
 		config.setMaxAge(3600L);

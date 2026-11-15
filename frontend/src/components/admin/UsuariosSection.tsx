@@ -17,12 +17,12 @@ const FORM_VACIO = {
 	confirmacion: '',
 };
 
-/** Mismas reglas que UsuarioService: 8 para cualquiera, 12 con letras y numeros para un admin. */
+/** Mismas reglas que UsuarioService: 8 para un cliente, 12 con letras y numeros para el personal del panel. */
 function problemaPassword(password: string, rol: Rol): string | null {
 	if (password.length > 72) return 'La contraseña no puede superar los 72 caracteres.';
-	if (rol === 'ADMIN') {
+	if (rol !== 'CLIENTE') {
 		if (password.length < 12 || !/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
-			return 'Para un admin: al menos 12 caracteres, con letras y números.';
+			return 'Para el personal del panel: al menos 12 caracteres, con letras y números.';
 		}
 	} else if (password.length < 8) {
 		return 'Al menos 8 caracteres.';
@@ -241,7 +241,7 @@ export function UsuariosSection() {
 								Cancelar
 							</button>
 							<button onClick={crear} disabled={!completo || !!errorPassword || noCoinciden || guardando}>
-								{guardando ? 'Creando...' : form.rol === 'ADMIN' ? 'Crear admin' : 'Crear usuario'}
+								{guardando ? 'Creando...' : form.rol !== 'CLIENTE' ? 'Crear personal' : 'Crear usuario'}
 							</button>
 						</>
 					}
@@ -275,22 +275,30 @@ export function UsuariosSection() {
 						label="Rol"
 						required
 						helpText={
-							form.rol === 'ADMIN'
-								? 'Un admin puede ver los datos de todos los usuarios, administrar la flota y crear otros admins.'
-								: 'Un cliente solo puede usar las bicis y ver su propia cuenta.'
+							{
+								ADMIN: 'Un admin puede ver los datos de todos los usuarios, administrar la flota y crear otros admins.',
+								OPERADOR: 'Operador de flota: mueve bicis, rebalancea estaciones y maneja el taller. No ve pagos ni cuentas.',
+								FINANZAS: 'Finanzas: planes, cupones, pagos y reembolsos. No toca la flota.',
+								AUDITOR: 'Auditor: solo lectura. Ve reportes, tablas, fichas y el registro de auditoría, y no cambia nada.',
+								CLIENTE: 'Un cliente solo puede usar las bicis y ver su propia cuenta.',
+								SUPERADMIN: '',
+							}[form.rol]
 						}
 					>
 						{/* Sin SUPERADMIN a proposito: el backend lo rechaza, solo lo crea el seeder. */}
 						<select value={form.rol} onChange={(e) => setForm({ ...form, rol: e.target.value as Rol })}>
 							<option value="CLIENTE">Cliente</option>
 							<option value="ADMIN">Admin</option>
+							<option value="OPERADOR">Operador de flota</option>
+							<option value="FINANZAS">Finanzas</option>
+							<option value="AUDITOR">Auditor (solo lectura)</option>
 						</select>
 					</Field>
 					<div className="formulario-2col">
 						<Field
 							label="Contraseña"
 							required
-							helpText={form.rol === 'ADMIN' ? 'Mínimo 12 caracteres, con letras y números.' : 'Mínimo 8 caracteres.'}
+							helpText={form.rol !== 'CLIENTE' ? 'Mínimo 12 caracteres, con letras y números.' : 'Mínimo 8 caracteres.'}
 						>
 							<input
 								type="password"

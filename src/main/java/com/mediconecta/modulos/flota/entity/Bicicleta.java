@@ -78,6 +78,10 @@ public class Bicicleta {
 		return bicicleta;
 	}
 
+	public void renombrar(String codigo) {
+		this.codigo = codigo;
+	}
+
 	public void retirarDeAnclaje() {
 		this.anclaje = null;
 		this.estado = EstadoBicicleta.EN_VIAJE;

@@ -25,7 +25,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/admin/flota")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasRole('OPERADOR')")
 public class OperacionFlotaController {
 
 	private final OperacionFlotaService operacionFlotaService;

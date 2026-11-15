@@ -3,12 +3,15 @@ package com.mediconecta.modulos.flota.service;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.mediconecta.modulos.almacen.entity.Almacen;
+import com.mediconecta.modulos.auditoria.service.AuditoriaService;
+import com.mediconecta.modulos.viaje.repository.ViajeRepository;
 import com.mediconecta.modulos.almacen.repository.AlmacenRepository;
 import com.mediconecta.modulos.flota.dto.BicicletaRequest;
 import com.mediconecta.modulos.flota.dto.BicicletaResponse;
@@ -26,10 +29,51 @@ public class BicicletaService {
 
 	private final BicicletaRepository bicicletaRepository;
 	private final AlmacenRepository almacenRepository;
+	private final ViajeRepository viajeRepository;
+	private final AuditoriaService auditoriaService;
 
-	public BicicletaService(BicicletaRepository bicicletaRepository, AlmacenRepository almacenRepository) {
+	public BicicletaService(BicicletaRepository bicicletaRepository, AlmacenRepository almacenRepository,
+			ViajeRepository viajeRepository, AuditoriaService auditoriaService) {
 		this.bicicletaRepository = bicicletaRepository;
 		this.almacenRepository = almacenRepository;
+		this.viajeRepository = viajeRepository;
+		this.auditoriaService = auditoriaService;
+	}
+
+	/** Cambia el codigo grabado en la bici. Tiene que seguir siendo unico. */
+	@Transactional
+	public BicicletaResponse renombrar(Long adminId, Long id, String codigoNuevo) {
+		Bicicleta bicicleta = buscar(id);
+		String nuevo = codigoNuevo.trim();
+		if (!nuevo.equals(bicicleta.getCodigo()) && bicicletaRepository.existsByCodigo(nuevo)) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "ya existe una bicicleta con ese codigo");
+		}
+		String anterior = bicicleta.getCodigo();
+		bicicleta.renombrar(nuevo);
+		auditoriaService.registrar(adminId, "RENOMBRAR_BICICLETA", "BICICLETA", id, anterior + " pasa a " + nuevo);
+		return BicicletaResponse.desde(bicicleta);
+	}
+
+	/** Solo se da de baja una bici cargada por error: en un almacen y sin ningun viaje ni movimiento. */
+	@Transactional
+	public void eliminar(Long adminId, Long id) {
+		Bicicleta bicicleta = buscar(id);
+		if (bicicleta.getAlmacen() == null || bicicleta.getEstado() == EstadoBicicleta.EN_VIAJE) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "la bicicleta tiene que estar en un almacen para borrarla");
+		}
+		if (viajeRepository.existsByBicicletaId(id)) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"la bicicleta ya hizo viajes: no se borra, desactivala");
+		}
+		try {
+			bicicletaRepository.delete(bicicleta);
+			bicicletaRepository.flush();
+		} catch (DataIntegrityViolationException e) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"la bicicleta tiene historial (movimientos u ordenes de reparacion): no se borra");
+		}
+		auditoriaService.registrar(adminId, "ELIMINAR_BICICLETA", "BICICLETA", id,
+				"Bicicleta " + bicicleta.getCodigo() + " eliminada");
 	}
 
 	@Transactional

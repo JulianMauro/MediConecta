@@ -17,17 +17,21 @@ import { PagoResultadoPage } from './pages/PagoResultadoPage';
 import { MigracionesPage } from './pages/MigracionesPage';
 import {
 	AdminAlmacenes,
+	AdminAuditoria,
 	AdminCupones,
+	AdminDatos,
 	AdminEstaciones,
 	AdminFlota,
 	AdminMembresias,
 	AdminMovimientos,
 	AdminOperacion,
 	AdminPagos,
+	AdminSistema,
 	AdminQr,
 	AdminUsuarios,
 } from './pages/admin/secciones';
 import { InicioAdmin } from './pages/admin/InicioAdmin';
+import { BusquedaPage, FichaBicicletaPage, FichaUsuarioPage } from './pages/admin/FichasPage';
 
 // Recharts pesa: la pantalla de reportes se baja solo cuando un admin entra a ella.
 const ReportesPage = lazy(() => import('./pages/admin/ReportesPage'));
@@ -107,7 +111,7 @@ export default function App() {
 						<Route
 							path="/admin"
 							element={
-								<ProtectedRoute rolRequerido="ADMIN">
+								<ProtectedRoute rolRequerido="AUDITOR">
 									<AdminPage />
 								</ProtectedRoute>
 							}
@@ -129,6 +133,12 @@ export default function App() {
 							<Route path="operacion" element={<AdminOperacion />} />
 							<Route path="cupones" element={<AdminCupones />} />
 							<Route path="pagos" element={<AdminPagos />} />
+							<Route path="datos" element={<AdminDatos />} />
+							<Route path="auditoria" element={<AdminAuditoria />} />
+							<Route path="sistema" element={<AdminSistema />} />
+							<Route path="buscar" element={<BusquedaPage />} />
+							<Route path="usuarios/:id" element={<FichaUsuarioPage />} />
+							<Route path="bicicletas/:id" element={<FichaBicicletaPage />} />
 							<Route path="membresias" element={<AdminMembresias />} />
 							<Route path="qr" element={<AdminQr />} />
 							<Route path="usuarios" element={<AdminUsuarios />} />

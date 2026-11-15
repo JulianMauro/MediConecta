@@ -29,6 +29,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 	/** Lo usa el login para buscar al usuario por su email. */
 	Optional<Usuario> findByEmail(String email);
 
+	/** Para el buscador global del panel: el texto en el email, el nombre, el apellido o el DNI. */
+	List<Usuario> findTop8ByEmailContainingIgnoreCaseOrNombreContainingIgnoreCaseOrApellidoContainingIgnoreCaseOrDniContaining(
+			String email, String nombre, String apellido, String dni);
+
 	boolean existsByEmail(String email);
 
 	boolean existsByDni(String dni);

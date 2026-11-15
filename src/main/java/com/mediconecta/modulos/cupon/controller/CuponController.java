@@ -41,34 +41,34 @@ public class CuponController {
 	}
 
 	@GetMapping("/admin/cupones")
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('FINANZAS')")
 	public ResponseEntity<List<CuponResponse>> listar() {
 		return ResponseEntity.ok(cuponService.listar());
 	}
 
 	@PostMapping("/admin/cupones")
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('FINANZAS')")
 	public ResponseEntity<CuponResponse> crear(@AuthenticationPrincipal UserPrincipal principal,
 			@Valid @RequestBody CuponRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(cuponService.crear(principal.getId(), request));
 	}
 
 	@PutMapping("/admin/cupones/{id}")
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('FINANZAS')")
 	public ResponseEntity<CuponResponse> actualizar(@AuthenticationPrincipal UserPrincipal principal,
 			@PathVariable Long id, @Valid @RequestBody CuponRequest request) {
 		return ResponseEntity.ok(cuponService.actualizar(principal.getId(), id, request));
 	}
 
 	@PostMapping("/admin/cupones/{id}/activar")
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('FINANZAS')")
 	public ResponseEntity<Void> activar(@AuthenticationPrincipal UserPrincipal principal, @PathVariable Long id) {
 		cuponService.cambiarEstado(principal.getId(), id, true);
 		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/admin/cupones/{id}/desactivar")
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('FINANZAS')")
 	public ResponseEntity<Void> desactivar(@AuthenticationPrincipal UserPrincipal principal, @PathVariable Long id) {
 		cuponService.cambiarEstado(principal.getId(), id, false);
 		return ResponseEntity.noContent().build();

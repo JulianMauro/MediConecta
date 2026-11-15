@@ -34,14 +34,14 @@ public class MembresiaController {
 	}
 
 	@PostMapping
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('FINANZAS')")
 	public ResponseEntity<MembresiaResponse> crear(@AuthenticationPrincipal UserPrincipal principal,
 			@Valid @RequestBody MembresiaRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(membresiaService.crear(principal.getId(), request));
 	}
 
 	@PutMapping("/{id}")
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('FINANZAS')")
 	public ResponseEntity<MembresiaResponse> actualizar(@AuthenticationPrincipal UserPrincipal principal,
 			@PathVariable Long id, @Valid @RequestBody MembresiaRequest request) {
 		return ResponseEntity.ok(membresiaService.actualizar(principal.getId(), id, request));
@@ -58,20 +58,20 @@ public class MembresiaController {
 	}
 
 	@GetMapping("/{id}/historial-precios")
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('FINANZAS')")
 	public ResponseEntity<List<HistorialPrecioResponse>> historialPrecios(@PathVariable Long id) {
 		return ResponseEntity.ok(membresiaService.historialPrecios(id));
 	}
 
 	@DeleteMapping("/{id}")
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('FINANZAS')")
 	public ResponseEntity<Void> desactivar(@AuthenticationPrincipal UserPrincipal principal, @PathVariable Long id) {
 		membresiaService.desactivar(principal.getId(), id);
 		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/{id}/reactivar")
-	@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('FINANZAS')")
 	public ResponseEntity<Void> reactivar(@AuthenticationPrincipal UserPrincipal principal, @PathVariable Long id) {
 		membresiaService.reactivar(principal.getId(), id);
 		return ResponseEntity.noContent().build();

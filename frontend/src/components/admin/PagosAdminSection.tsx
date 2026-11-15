@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
 	adminPagosApi,
 	type Conciliacion,
@@ -49,8 +50,9 @@ export function PagosAdminSection() {
 
 // ------------------------------------------------------------------ pagos
 
-function TablaPagos() {
-	const [filtro, setFiltro] = useState({ estado: '', concepto: '', q: '', desde: '', hasta: '' });
+export function TablaPagos() {
+	const [params] = useSearchParams();
+	const [filtro, setFiltro] = useState({ estado: '', concepto: '', q: params.get('q') ?? '', desde: '', hasta: '' });
 	const [aplicado, setAplicado] = useState(filtro);
 	const [pagina, setPagina] = useState(0);
 	const { datos, cargando, error, recargar } = useCarga(

@@ -20,7 +20,7 @@ import jakarta.validation.Valid;
 /** Solo administradores mueven bicis en lote entre estaciones/almacenes (simula el camion de redistribucion). */
 @RestController
 @RequestMapping("/api/movimientos-bicis")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasRole('OPERADOR')")
 public class MovimientoBicisController {
 
 	private final MovimientoBicisService movimientoBicisService;

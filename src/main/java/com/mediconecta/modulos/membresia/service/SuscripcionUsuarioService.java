@@ -1,5 +1,6 @@
 package com.mediconecta.modulos.membresia.service;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -12,6 +13,8 @@ import org.springframework.web.server.ResponseStatusException;
 import com.mediconecta.modulos.membresia.entity.EstadoSuscripcion;
 import com.mediconecta.modulos.membresia.entity.Membresia;
 import com.mediconecta.modulos.membresia.entity.SuscripcionUsuario;
+import com.mediconecta.modulos.cupon.entity.Cupon;
+import com.mediconecta.modulos.cupon.service.CuponService;
 import com.mediconecta.modulos.membresia.dto.SuscripcionResponse;
 import com.mediconecta.modulos.membresia.repository.MembresiaRepository;
 import com.mediconecta.modulos.membresia.repository.SuscripcionUsuarioRepository;
@@ -30,13 +33,16 @@ public class SuscripcionUsuarioService {
 	private final MembresiaRepository membresiaRepository;
 	private final UsuarioRepository usuarioRepository;
 	private final PagoService pagoService;
+	private final CuponService cuponService;
 
 	public SuscripcionUsuarioService(SuscripcionUsuarioRepository suscripcionUsuarioRepository,
-			MembresiaRepository membresiaRepository, UsuarioRepository usuarioRepository, PagoService pagoService) {
+			MembresiaRepository membresiaRepository, UsuarioRepository usuarioRepository, PagoService pagoService,
+			CuponService cuponService) {
 		this.suscripcionUsuarioRepository = suscripcionUsuarioRepository;
 		this.membresiaRepository = membresiaRepository;
 		this.usuarioRepository = usuarioRepository;
 		this.pagoService = pagoService;
+		this.cuponService = cuponService;
 	}
 
 	/**
@@ -54,6 +60,15 @@ public class SuscripcionUsuarioService {
 	 */
 	@Transactional
 	public PagoResponse contratar(Long usuarioId, Long membresiaId) {
+		return contratar(usuarioId, membresiaId, null);
+	}
+
+	/**
+	 * Con cuponCodigo, el pago nace con el descuento aplicado. Si el cupon lo deja en $0 no hay
+	 * nada que cobrar (Mercado Pago no procesa pagos de $0): se confirma en el acto y el plan arranca.
+	 */
+	@Transactional
+	public PagoResponse contratar(Long usuarioId, Long membresiaId, String cuponCodigo) {
 		// Bloquea al usuario: dos requests simultaneos (el doble clic llega asi) se
 		// ejecutan de a uno, y el segundo ya ve el pago que creo el primero.
 		Usuario usuario = usuarioRepository.findByIdParaActualizar(usuarioId)
@@ -62,7 +77,7 @@ public class SuscripcionUsuarioService {
 		Membresia membresia = membresiaRepository.findById(membresiaId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "membresia no encontrada"));
 
-		if (!membresia.isActiva()) {
+		if (!membresia.disponible()) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "la membresia no esta activa");
 		}
 		if (suscripcionUsuarioRepository
@@ -82,7 +97,19 @@ public class SuscripcionUsuarioService {
 							+ ": pagalo o rechazalo desde Mi cuenta antes de contratar otro");
 		}
 
-		Pago pago = pagoService.crear(usuario, null, membresia, ConceptoPago.MEMBRESIA, membresia.getPrecio());
+		if (cuponCodigo == null || cuponCodigo.isBlank()) {
+			Pago pago = pagoService.crear(usuario, null, membresia, ConceptoPago.MEMBRESIA, membresia.getPrecio());
+			return PagoResponse.desde(pago);
+		}
+
+		Cupon cupon = cuponService.validar(cuponCodigo, membresia, usuarioId);
+		BigDecimal descuento = cupon.descuentoSobre(membresia.getPrecio());
+		BigDecimal monto = membresia.getPrecio().subtract(descuento);
+		Pago pago = pagoService.crear(usuario, null, membresia, ConceptoPago.MEMBRESIA, monto);
+		cuponService.registrarCanje(cupon, usuario, pago, descuento);
+		if (monto.signum() == 0) {
+			return pagoService.confirmarPorPasarela(pago.getId(), "CUPON-" + cupon.getCodigo());
+		}
 		return PagoResponse.desde(pago);
 	}
 

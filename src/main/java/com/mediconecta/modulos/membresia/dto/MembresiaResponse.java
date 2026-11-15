@@ -1,6 +1,7 @@
 package com.mediconecta.modulos.membresia.dto;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 import com.mediconecta.modulos.membresia.entity.Membresia;
 import com.mediconecta.modulos.membresia.entity.TipoMembresia;
@@ -15,7 +16,12 @@ public record MembresiaResponse(
 		BigDecimal tarifaMinutoExtra,
 		int viajesPorDia,
 		int tiempoEsperaMinutos,
-		boolean activa
+		/** Se puede contratar hoy: activa y, si es promocional, dentro de su plazo. */
+		boolean activa,
+		String descripcion,
+		boolean promocional,
+		Instant promoHasta,
+		boolean promoVencida
 ) {
 
 	public static MembresiaResponse desde(Membresia membresia) {
@@ -29,6 +35,10 @@ public record MembresiaResponse(
 				membresia.getTarifaMinutoExtra(),
 				membresia.getViajesPorDia(),
 				membresia.getTiempoEsperaMinutos(),
-				membresia.isActiva());
+				membresia.disponible(),
+				membresia.getDescripcion(),
+				membresia.isPromocional(),
+				membresia.getPromoHasta(),
+				membresia.promoVencida());
 	}
 }

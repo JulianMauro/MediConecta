@@ -36,7 +36,8 @@ public class SuscripcionController {
 	@PostMapping
 	public ResponseEntity<PagoResponse> contratar(@AuthenticationPrincipal UserPrincipal principal,
 			@Valid @RequestBody SuscripcionRequest request) {
-		PagoResponse pago = suscripcionUsuarioService.contratar(principal.getId(), request.membresiaId());
+		PagoResponse pago = suscripcionUsuarioService.contratar(principal.getId(), request.membresiaId(),
+				request.cuponCodigo());
 		return ResponseEntity.status(HttpStatus.CREATED).body(pago);
 	}
 

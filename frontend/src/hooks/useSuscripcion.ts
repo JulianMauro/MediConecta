@@ -45,7 +45,7 @@ export function useSuscripcion() {
 		suscripciones.find((s) => s.estado === 'ACTIVA' && (!s.fechaFin || new Date(s.fechaFin).getTime() > ahora)) ?? null;
 
 	const contratar = useCallback(
-		async (membresiaId: number) => {
+		async (membresiaId: number, cuponCodigo?: string) => {
 			if (enCurso.current) return;
 			enCurso.current = true;
 			setError(null);
@@ -53,7 +53,13 @@ export function useSuscripcion() {
 			setContratando(membresiaId);
 			let redirigiendo = false;
 			try {
-				const pago = await suscripcionesApi.contratar({ membresiaId });
+				const pago = await suscripcionesApi.contratar({ membresiaId, cuponCodigo: cuponCodigo?.trim() || undefined });
+				if (pago.estado === 'PAGADO') {
+					// Un cupón del 100 % no tiene nada que cobrar: el plan arranca en el acto.
+					setMensaje('¡Listo! Tu plan ya está activo.');
+					await recargar();
+					return;
+				}
 				if ((await obtenerPasarela()) === 'MERCADO_PAGO') {
 					setMensaje('Te llevamos a Mercado Pago para pagar el plan…');
 					redirigiendo = true;

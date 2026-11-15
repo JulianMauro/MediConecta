@@ -17,6 +17,7 @@ import { PagoResultadoPage } from './pages/PagoResultadoPage';
 import { MigracionesPage } from './pages/MigracionesPage';
 import {
 	AdminAlmacenes,
+	AdminCupones,
 	AdminEstaciones,
 	AdminFlota,
 	AdminMembresias,
@@ -125,6 +126,7 @@ export default function App() {
 							<Route path="flota" element={<AdminFlota />} />
 							<Route path="movimientos" element={<AdminMovimientos />} />
 							<Route path="operacion" element={<AdminOperacion />} />
+							<Route path="cupones" element={<AdminCupones />} />
 							<Route path="membresias" element={<AdminMembresias />} />
 							<Route path="qr" element={<AdminQr />} />
 							<Route path="usuarios" element={<AdminUsuarios />} />

@@ -1,6 +1,9 @@
 package com.mediconecta.modulos.membresia.dto;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+
+import com.mediconecta.modulos.membresia.entity.TipoMembresia;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -9,9 +12,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
-import com.mediconecta.modulos.membresia.entity.TipoMembresia;
-
-
+/** Sirve para crear un plan y para editarlo (PUT): los mismos campos en los dos casos. */
 public record MembresiaRequest(
 
 		@NotBlank(message = "el nombre es obligatorio")
@@ -36,6 +37,13 @@ public record MembresiaRequest(
 		int viajesPorDia,
 
 		@PositiveOrZero(message = "el tiempo de espera no puede ser negativo")
-		int tiempoEsperaMinutos
+		int tiempoEsperaMinutos,
+
+		@Size(max = 500, message = "la descripcion no puede superar los 500 caracteres")
+		String descripcion,
+
+		Boolean promocional,
+
+		Instant promoHasta
 ) {
 }

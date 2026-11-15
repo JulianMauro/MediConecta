@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ComparativaPlanes } from '../components/planes/ComparativaPlanes';
 import { AvisoPagoPendiente } from '../components/planes/AvisoPagoPendiente';
@@ -8,6 +9,7 @@ export function PlanesPage() {
 	const { membresias, planVigente, pagoPendiente, cargando, mensaje, error, contratando, contratar } =
 		useSuscripcion();
 	const pasarela = usePasarela();
+	const [cupon, setCupon] = useState('');
 
 	return (
 		<div className="contenido">
@@ -31,12 +33,27 @@ export function PlanesPage() {
 			)}
 			{!planVigente && pagoPendiente && <AvisoPagoPendiente pago={pagoPendiente} membresias={membresias} />}
 
+			{!planVigente && !pagoPendiente && (
+				<section className="tarjeta">
+					<label htmlFor="cupon">¿Tenés un cupón de descuento?</label>
+					<input
+						id="cupon"
+						value={cupon}
+						onChange={(e) => setCupon(e.target.value)}
+						placeholder="Código"
+						autoComplete="off"
+						style={{ maxWidth: '16rem' }}
+					/>
+					<p className="ayuda">Se aplica al plan que contrates: el precio final lo ves en el pago.</p>
+				</section>
+			)}
+
 			{cargando ? (
 				<p className="centrado">Cargando planes…</p>
 			) : (
 				<ComparativaPlanes
 					membresias={membresias}
-					onContratar={contratar}
+					onContratar={(id) => contratar(id, cupon)}
 					contratando={contratando}
 					deshabilitado={Boolean(planVigente)}
 					pendienteId={pagoPendiente?.membresiaId ?? null}

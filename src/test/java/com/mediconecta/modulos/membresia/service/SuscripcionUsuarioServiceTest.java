@@ -42,6 +42,8 @@ class SuscripcionUsuarioServiceTest {
 	private UsuarioRepository usuarioRepository;
 	@Mock
 	private PagoService pagoService;
+	@Mock
+	private com.mediconecta.modulos.cupon.service.CuponService cuponService;
 
 	private SuscripcionUsuarioService service;
 	private Usuario cliente;
@@ -51,7 +53,7 @@ class SuscripcionUsuarioServiceTest {
 	@BeforeEach
 	void setUp() {
 		service = new SuscripcionUsuarioService(suscripcionUsuarioRepository, membresiaRepository, usuarioRepository,
-				pagoService);
+				pagoService, cuponService);
 		cliente = Datos.cliente(10L);
 		diario = Datos.membresia();
 		semanal = Datos.conId(new Membresia("Semanal", TipoMembresia.SEMANAL, 45, new BigDecimal("5000"),

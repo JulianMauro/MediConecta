@@ -43,7 +43,10 @@ const GRUPOS = [
 	},
 	{
 		titulo: 'Comercial',
-		secciones: [{ to: 'membresias', label: 'Membresías', desc: 'Planes que se ofrecen' }],
+		secciones: [
+			{ to: 'membresias', label: 'Membresías', desc: 'Planes que se ofrecen' },
+			{ to: 'cupones', label: 'Cupones', desc: 'Descuentos y códigos' },
+		],
 	},
 	{
 		titulo: 'Cuentas',

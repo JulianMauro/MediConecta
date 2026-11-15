@@ -1,0 +1,207 @@
+/*
+ * Informacion del panel de admin: inicio con indicadores, alertas y graficos.
+ * Solo usa tokens semanticos, asi que respeta el modo claro y oscuro.
+ */
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.texto-suave {
+	color: var(--texto-suave);
+	font-size: var(--txt-chico);
+}
+
+.inicio-admin {
+	display: grid;
+	gap: var(--e-6);
+	/* Superficie propia: el texto suelto no se lee sobre el fondo de rayas. */
+	padding: var(--e-5);
+	background: var(--superficie);
+	border: 1px solid var(--borde);
+	border-radius: var(--forma-panel);
+}
+
+.inicio-admin h3 {
+	margin-bottom: var(--e-3);
+}
+
+.inicio-encabezado {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--e-3);
+}
+
+.inicio-encabezado h2 {
+	margin-right: auto;
+}
+
+/* ---------- indicadores ---------- */
+
+.indicadores {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+	gap: var(--e-3);
+}
+
+.indicador {
+	display: flex;
+	flex-direction: column;
+	gap: var(--e-1);
+	padding: var(--e-4);
+	background: var(--superficie);
+	border: 1px solid var(--borde);
+	border-radius: var(--forma-control);
+	color: var(--texto);
+	text-decoration: none;
+}
+
+.indicador-link:hover,
+.indicador-link:focus-visible {
+	background: var(--superficie-hover);
+	border-color: var(--borde-fuerte);
+}
+
+.indicador-atencion {
+	border-color: var(--aviso-texto);
+	background: var(--aviso-fondo);
+}
+
+.indicador-titulo {
+	font-size: var(--txt-micro);
+	color: var(--texto-suave);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.indicador-valor {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: var(--texto-fuerte);
+	line-height: 1.2;
+}
+
+.indicador-variacion,
+.indicador-detalle {
+	font-size: var(--txt-micro);
+	color: var(--texto-suave);
+}
+
+/* ---------- alertas ---------- */
+
+.alertas {
+	display: grid;
+	gap: var(--e-2);
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.alerta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--e-3);
+	padding: var(--e-3) var(--e-4);
+	border-radius: var(--forma-control);
+	border-left: 4px solid currentColor;
+	font-size: var(--txt-chico);
+}
+
+.alerta-alta {
+	background: var(--error-fondo);
+	color: var(--error-texto);
+}
+
+.alerta-media {
+	background: var(--aviso-fondo);
+	color: var(--aviso-texto);
+}
+
+.alerta-baja {
+	background: var(--superficie-2);
+	color: var(--texto);
+}
+
+.alerta-gravedad {
+	font-size: var(--txt-micro);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	min-width: 4.5rem;
+}
+
+.alerta-cuerpo {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 14rem;
+	min-width: 0;
+}
+
+.alerta-ir {
+	font-weight: 600;
+	color: inherit;
+}
+
+/* ---------- grafico ---------- */
+
+.grafico svg {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.grafico-eje {
+	stroke: var(--borde-fuerte);
+	stroke-width: 1;
+}
+
+.grafico-area {
+	fill: var(--marca-600);
+	fill-opacity: 0.18;
+}
+
+.grafico-linea {
+	stroke: var(--marca-600);
+	stroke-width: 2;
+	stroke-linejoin: round;
+}
+
+.grafico-punto {
+	fill: var(--marca-600);
+}
+
+.grafico-texto {
+	fill: var(--texto-suave);
+	font-size: 11px;
+}
+
+.grafico-tabla {
+	margin-top: var(--e-3);
+	font-size: var(--txt-chico);
+}
+
+.grafico-tabla summary {
+	cursor: pointer;
+	color: var(--texto-suave);
+}
+
+.grafico-tabla table {
+	margin-top: var(--e-2);
+	border-collapse: collapse;
+}
+
+.grafico-tabla th,
+.grafico-tabla td {
+	padding: var(--e-1) var(--e-3);
+	text-align: left;
+	border-bottom: 1px solid var(--borde);
+}

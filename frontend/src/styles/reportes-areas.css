@@ -1,0 +1,229 @@
+/*
+ * Pestañas de reportes: filtro, paneles, graficos, mapa de calor y tablas.
+ * Complementa a reportes.css (indicadores y alertas del inicio).
+ */
+
+/* Colores categoricos: 6 tonos que se distinguen entre si y contra la superficie, en claro y oscuro. */
+:root {
+	--serie-1: #9333ea;
+	--serie-2: #0e7490;
+	--serie-3: #c2410c;
+	--serie-4: #15803d;
+	--serie-5: #a16207;
+	--serie-6: #be185d;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-tema='claro']) {
+		--serie-1: #c084fc;
+		--serie-2: #22d3ee;
+		--serie-3: #fb923c;
+		--serie-4: #4ade80;
+		--serie-5: #fbbf24;
+		--serie-6: #f472b6;
+	}
+}
+
+.reportes {
+	display: grid;
+	gap: var(--e-5);
+	padding: var(--e-5);
+	background: var(--superficie);
+	border: 1px solid var(--borde);
+	border-radius: var(--forma-panel);
+	min-width: 0;
+}
+
+.reportes h2,
+.reportes h3 {
+	margin: 0;
+}
+
+.reportes-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--e-2);
+}
+
+.reportes-tabs a {
+	padding: var(--e-2) var(--e-4);
+	border: 1px solid var(--borde);
+	border-radius: var(--forma-control);
+	color: var(--texto);
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.reportes-tabs a.active {
+	background: var(--acento-suave);
+	border-color: var(--acento);
+	color: var(--texto-fuerte);
+}
+
+/* ---------- filtro ---------- */
+
+.filtro-reporte {
+	display: grid;
+	gap: var(--e-3);
+	padding: var(--e-4);
+	background: var(--superficie-2);
+	border-radius: var(--forma-control);
+}
+
+.filtro-presets,
+.filtro-campos,
+.filtro-opciones {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--e-3);
+	align-items: end;
+}
+
+.filtro-campos label {
+	display: grid;
+	gap: var(--e-1);
+	font-size: var(--txt-micro);
+	color: var(--texto-suave);
+}
+
+.filtro-check {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: var(--e-2);
+	font-size: var(--txt-chico);
+}
+
+/* El estilo global de input lo estira a todo el ancho: un checkbox tiene que quedarse chico. */
+.filtro-check input[type='checkbox'] {
+	width: auto;
+	flex: none;
+	margin: 0;
+}
+
+.boton-chico {
+	padding: var(--e-1) var(--e-3);
+	font-size: var(--txt-micro);
+}
+
+.boton-chico.activo {
+	background: var(--acento-suave);
+	border-color: var(--acento);
+}
+
+/* ---------- areas y paneles ---------- */
+
+.area-reporte {
+	display: grid;
+	gap: var(--e-5);
+}
+
+.area-reporte-barra {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--e-3);
+	margin-bottom: var(--e-3);
+}
+
+.paneles-reporte {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+	gap: var(--e-4);
+}
+
+.panel-reporte {
+	display: flex;
+	flex-direction: column;
+	gap: var(--e-3);
+	padding: var(--e-4);
+	border: 1px solid var(--borde);
+	border-radius: var(--forma-control);
+	min-width: 0;
+}
+
+.panel-reporte-encabezado {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--e-3);
+}
+
+.panel-reporte-acciones {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--e-2);
+	align-items: center;
+}
+
+.panel-reporte-vacio {
+	padding: var(--e-5) 0;
+}
+
+.grafico-reporte {
+	width: 100%;
+	min-width: 0;
+}
+
+/* ---------- tablas ---------- */
+
+.tabla-scroll {
+	overflow-x: auto;
+	max-height: 24rem;
+}
+
+.tabla-reporte {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--txt-chico);
+}
+
+.tabla-reporte th,
+.tabla-reporte td {
+	padding: var(--e-1) var(--e-3);
+	text-align: left;
+	border-bottom: 1px solid var(--borde);
+	white-space: nowrap;
+}
+
+.tabla-reporte td:nth-child(2) {
+	white-space: normal;
+}
+
+.tabla-reporte .numero,
+.tabla-reporte td.numero {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------- mapa de calor ---------- */
+
+.mapa-calor-scroll {
+	overflow-x: auto;
+}
+
+.mapa-calor {
+	display: grid;
+	gap: 2px;
+	min-width: 32rem;
+}
+
+.mapa-calor-fila {
+	display: grid;
+	grid-template-columns: 6rem repeat(24, minmax(0, 1fr));
+	gap: 2px;
+	align-items: center;
+}
+
+.mapa-calor-dia,
+.mapa-calor-hora {
+	font-size: var(--txt-micro);
+	color: var(--texto-suave);
+}
+
+.mapa-calor-celda {
+	height: 1.5rem;
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--serie-1) var(--intensidad), var(--superficie-2));
+}

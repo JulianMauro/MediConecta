@@ -69,6 +69,17 @@ export function UsuariosSection() {
 	const [ocultos, setOcultos] = useState<Set<number>>(leerOcultos);
 	const [mostrarOcultos, setMostrarOcultos] = useState(false);
 
+	const [errorPrueba, setErrorPrueba] = useState<string | null>(null);
+
+	/** A diferencia de "Ocultar" (una preferencia de este navegador), esto lo guarda el backend: los reportes la excluyen. */
+	function alternarPrueba(u: UsuarioResponse) {
+		setErrorPrueba(null);
+		usuariosApi
+			.marcarPrueba(u.id, !u.esPrueba)
+			.then((actualizado) => setUsuarios((prev) => prev.map((x) => (x.id === actualizado.id ? actualizado : x))))
+			.catch((e: unknown) => setErrorPrueba(e instanceof ApiError ? e.message : 'No se pudo cambiar la marca de prueba.'));
+	}
+
 	function alternarOculto(id: number) {
 		const nuevos = new Set(ocultos);
 		if (nuevos.has(id)) nuevos.delete(id);
@@ -149,6 +160,16 @@ export function UsuariosSection() {
 				Mostrar ocultos ({cantidadOcultos})
 			</label>
 
+			{errorPrueba && (
+				<p className="aviso aviso-alerta" role="alert">
+					{errorPrueba}
+				</p>
+			)}
+			<p className="ayuda">
+				"Prueba" marca la cuenta para que los reportes la dejen afuera (en todos los navegadores). "Ocultar" solo la
+				esconde de esta lista, en este navegador.
+			</p>
+
 			<div className="tabla-scroll">
 				<table className="tabla tabla-apilable" role="table">
 					<caption>Usuarios registrados en el sistema</caption>
@@ -159,6 +180,7 @@ export function UsuariosSection() {
 							<th scope="col" role="columnheader">Rol</th>
 							<th scope="col" role="columnheader">Activo</th>
 							<th scope="col" role="columnheader">Alta</th>
+							<th scope="col" role="columnheader">Prueba</th>
 							<th scope="col" role="columnheader"><span className="solo-lectores">Acciones</span></th>
 						</tr>
 					</thead>
@@ -174,6 +196,18 @@ export function UsuariosSection() {
 								</td>
 								<td role="cell" data-label="Activo">{u.activo ? 'sí' : 'no'}</td>
 								<td role="cell" data-label="Alta">{new Date(u.fechaCreacion).toLocaleDateString('es-AR')}</td>
+								<td role="cell" data-label="Prueba">
+									<label className="filtro-check">
+										<input
+											type="checkbox"
+											checked={u.esPrueba}
+											disabled={u.rol === 'SUPERADMIN'}
+											onChange={() => alternarPrueba(u)}
+											aria-label={`Cuenta de prueba: ${u.nombre} ${u.apellido}`}
+										/>
+										{u.esPrueba ? 'sí' : 'no'}
+									</label>
+								</td>
 								<td role="cell" className="tabla-acciones">
 									<button
 										className="boton-chico"
@@ -187,7 +221,7 @@ export function UsuariosSection() {
 						))}
 						{visibles.length === 0 && (
 							<tr role="row">
-								<td role="cell" colSpan={6} className="ayuda">
+								<td role="cell" colSpan={7} className="ayuda">
 									{usuarios.length === 0 ? 'Todavía no hay usuarios.' : 'Todos los usuarios están ocultos.'}
 								</td>
 							</tr>

@@ -25,6 +25,7 @@ const ATRIBUTOS: { etiqueta: string; valor: (m: MembresiaResponse) => string }[]
 		valor: (m) => (m.tiempoEsperaMinutos > 0 ? `${m.tiempoEsperaMinutos} min` : 'Sin espera'),
 	},
 	{ etiqueta: 'Minuto extra', valor: (m) => `$${m.tarifaMinutoExtra}` },
+	{ etiqueta: 'Incluye', valor: (m) => m.descripcion ?? '—' },
 ];
 
 /**
@@ -78,7 +79,9 @@ export function ComparativaPlanes({ membresias, onContratar, contratando, deshab
 				{membresias.map((m) => (
 					<li key={m.id} className="plan-movil">
 						<div className="plan-movil-cabecera">
-							<h3>{m.nombre}</h3>
+							<h3>
+								{m.nombre} {m.promocional && <span className="pill pill-en_reparacion">Promo</span>}
+							</h3>
 							<span className="plan-movil-precio">${m.precio}</span>
 						</div>
 						<dl className="plan-movil-atributos">
@@ -106,6 +109,7 @@ export function ComparativaPlanes({ membresias, onContratar, contratando, deshab
 							{membresias.map((m) => (
 								<th key={m.id} scope="col" className="plan-columna">
 									{m.nombre}
+									{m.promocional && <span className="pill pill-en_reparacion">Promo</span>}
 									<span className="plan-precio-th">${m.precio}</span>
 								</th>
 							))}

@@ -10,6 +10,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -24,7 +25,7 @@ import com.mediconecta.modulos.usuario.entity.Usuario;
  * (si contratas un plan nuevo, no arrastra el historial del plan anterior).
  */
 @Entity
-@Table(name = "suscripcion_usuario")
+@Table(name = "suscripcion_usuario", indexes = @Index(name = "idx_suscripcion_estado_fin", columnList = "estado, fecha_fin"))
 public class SuscripcionUsuario {
 
 	@Id

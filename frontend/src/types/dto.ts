@@ -17,6 +17,8 @@ export interface UsuarioResponse {
 	rol: Rol;
 	activo: boolean;
 	fechaCreacion: string;
+	/** Cuenta de prueba: los reportes la dejan afuera salvo que se pida incluirla. */
+	esPrueba: boolean;
 }
 
 export interface BloqueoCuentaResponse {
@@ -152,6 +154,9 @@ export interface MembresiaRequest {
 	tarifaMinutoExtra: number;
 	viajesPorDia: number;
 	tiempoEsperaMinutos: number;
+	descripcion?: string | null;
+	promocional?: boolean;
+	promoHasta?: string | null;
 }
 
 export interface MembresiaResponse {
@@ -164,11 +169,17 @@ export interface MembresiaResponse {
 	tarifaMinutoExtra: number;
 	viajesPorDia: number;
 	tiempoEsperaMinutos: number;
+	/** Se puede contratar hoy: activa y, si es promocional, dentro de su plazo. */
 	activa: boolean;
+	descripcion: string | null;
+	promocional: boolean;
+	promoHasta: string | null;
+	promoVencida: boolean;
 }
 
 export interface SuscripcionRequest {
 	membresiaId: number;
+	cuponCodigo?: string;
 }
 
 export interface SuscripcionResponse {
@@ -461,4 +472,81 @@ export interface MigracionResponse {
 export interface ResultadoMigracion {
 	migracion: MigracionResponse;
 	advertencias: ErrorMigracion[];
+}
+
+// ---------- Reportes del panel ----------
+
+export interface IndicadorDto {
+	/** null = sin datos (un promedio sin viajes no es 0). */
+	valor: number | null;
+	/** null cuando el reporte no se comparó, o el indicador es del estado de ahora. */
+	anterior: number | null;
+	/** Fraccion (0.125 = +12,5 %); null cuando el anterior fue 0. */
+	variacion: number | null;
+	/** Hoy hubo y en el tramo anterior no: se muestra "nuevo" y no un porcentaje. */
+	nuevo: boolean;
+}
+
+export interface PuntoSerieDto {
+	periodo: string;
+	valor: number;
+}
+
+export interface AlertaDto {
+	tipo: string;
+	gravedad: 'ALTA' | 'MEDIA' | 'BAJA';
+	titulo: string;
+	detalle: string;
+	ruta: string | null;
+}
+
+export interface ResumenResponse {
+	generadoEn: string;
+	zona: string;
+	ahora: {
+		viajesEnCurso: number;
+		bicicletas: Record<string, number>;
+		docks: Record<string, number>;
+		suscripcionesVigentes: number;
+		ticketsEsperando: { cantidad: number; minutosMasViejo: number | null };
+		pagosPendientes: { cantidad: number; monto: number; minutosMasViejo: number | null };
+		cuentasBloqueadas: number;
+	};
+	hoyVsAyer: {
+		viajes: IndicadorDto;
+		recaudacion: IndicadorDto;
+		recaudacionMembresias: IndicadorDto;
+		recaudacionTiempoExtra: IndicadorDto;
+		usuariosNuevos: IndicadorDto;
+		suscripcionesNuevas: IndicadorDto;
+		ticketsCreados: IndicadorDto;
+	};
+	alertas: AlertaDto[];
+	usuariosEnViaje24h: PuntoSerieDto[];
+}
+
+export type Agrupacion = 'HORA' | 'DIA' | 'SEMANA' | 'MES';
+
+export interface RangoDto {
+	desde: string;
+	hasta: string;
+	zona: string;
+	agrupar: Agrupacion;
+	comparado: boolean;
+}
+
+export interface FilaRankingDto {
+	id: number | null;
+	etiqueta: string;
+	/** null: por ejemplo una bici que nunca viajó no tiene "días desde el último viaje". */
+	valor: number | null;
+}
+
+/** Respuesta de cualquiera de los cinco reportes. mapaCalor solo viene en operación. */
+export interface ReporteDto {
+	rango: RangoDto;
+	indicadores: Record<string, IndicadorDto>;
+	series: Record<string, PuntoSerieDto[]>;
+	rankings: Record<string, FilaRankingDto[]>;
+	mapaCalor?: number[][];
 }

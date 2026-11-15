@@ -1,6 +1,7 @@
 package com.mediconecta.modulos.membresia.entity;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -54,6 +55,18 @@ public class Membresia {
 	@Column(nullable = false)
 	private boolean activa;
 
+	/** Beneficios y condiciones, en texto libre, para mostrarlos en la pagina de planes. */
+	@Column(length = 500)
+	private String descripcion;
+
+	/** Plan promocional: de oferta, por tiempo limitado si tiene promoHasta. */
+	@Column(nullable = false, columnDefinition = "boolean default false not null")
+	private boolean promocional;
+
+	/** Hasta cuando se puede contratar un plan promocional. Null = sin vencimiento. */
+	@Column(name = "promo_hasta")
+	private Instant promoHasta;
+
 	protected Membresia() {
 	}
 
@@ -71,6 +84,38 @@ public class Membresia {
 
 	public void desactivar() {
 		this.activa = false;
+	}
+
+	public void reactivar() {
+		this.activa = true;
+	}
+
+	/** Cambia las condiciones del plan. Las suscripciones ya contratadas no se tocan: el viaje ya guarda el plan con el que corrio. */
+	public void actualizar(String nombre, TipoMembresia tipo, int tiempoPermitidoMinutos, BigDecimal precio,
+			BigDecimal tarifaMinutoExtra, int viajesPorDia, int tiempoEsperaMinutos) {
+		this.nombre = nombre;
+		this.tipo = tipo;
+		this.tiempoPermitidoMinutos = tiempoPermitidoMinutos;
+		this.precio = precio;
+		this.tarifaMinutoExtra = tarifaMinutoExtra;
+		this.viajesPorDia = viajesPorDia;
+		this.tiempoEsperaMinutos = tiempoEsperaMinutos;
+	}
+
+	public void configurarOferta(String descripcion, boolean promocional, Instant promoHasta) {
+		this.descripcion = descripcion == null || descripcion.isBlank() ? null : descripcion.trim();
+		this.promocional = promocional;
+		this.promoHasta = promocional ? promoHasta : null;
+	}
+
+	/** Un plan promocional vencido deja de poder contratarse aunque siga marcado como activo. */
+	public boolean promoVencida() {
+		return promocional && promoHasta != null && !promoHasta.isAfter(Instant.now());
+	}
+
+	/** Se puede contratar hoy: activo y, si es promocional, dentro de su plazo. */
+	public boolean disponible() {
+		return activa && !promoVencida();
 	}
 
 	public Long getId() {
@@ -107,5 +152,17 @@ public class Membresia {
 
 	public boolean isActiva() {
 		return activa;
+	}
+
+	public String getDescripcion() {
+		return descripcion;
+	}
+
+	public boolean isPromocional() {
+		return promocional;
+	}
+
+	public Instant getPromoHasta() {
+		return promoHasta;
 	}
 }

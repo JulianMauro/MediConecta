@@ -6,6 +6,9 @@ import jakarta.validation.constraints.NotNull;
 public record SuscripcionRequest(
 
 		@NotNull(message = "la membresia es obligatoria")
-		Long membresiaId
+		Long membresiaId,
+
+		/** Codigo de descuento, opcional. */
+		String cuponCodigo
 ) {
 }

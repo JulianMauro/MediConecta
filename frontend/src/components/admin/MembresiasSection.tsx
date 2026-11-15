@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { membresiasApi } from '../../api/membresias';
+import { membresiasApi, type HistorialPrecio } from '../../api/membresias';
+import { fechaHora, pesos } from './comun';
 import { ApiError } from '../../api/client';
 import { Modal } from '../ui/Modal';
 import { Field } from '../ui/Field';
@@ -13,6 +14,9 @@ const FORM_VACIO = {
 	tarifaMinutoExtra: 50,
 	viajesPorDia: 3,
 	tiempoEsperaMinutos: 30,
+	descripcion: '',
+	promocional: false,
+	promoHasta: '',
 };
 
 const DURACION_LABEL: Record<TipoMembresia, string> = {
@@ -27,6 +31,8 @@ export function MembresiasSection() {
 	const [form, setForm] = useState(FORM_VACIO);
 	const [error, setError] = useState<string | null>(null);
 	const [guardando, setGuardando] = useState(false);
+	const [editandoId, setEditandoId] = useState<number | null>(null);
+	const [historial, setHistorial] = useState<{ nombre: string; filas: HistorialPrecio[] } | null>(null);
 
 	function recargar() {
 		membresiasApi.listar().then(setMembresias);
@@ -34,7 +40,35 @@ export function MembresiasSection() {
 
 	useEffect(recargar, []);
 
+	function abrirEditar(m: MembresiaResponse) {
+		setEditandoId(m.id);
+		setForm({
+			nombre: m.nombre,
+			tipo: m.tipo,
+			tiempoPermitidoMinutos: m.tiempoPermitidoMinutos,
+			precio: m.precio,
+			tarifaMinutoExtra: m.tarifaMinutoExtra,
+			viajesPorDia: m.viajesPorDia,
+			tiempoEsperaMinutos: m.tiempoEsperaMinutos,
+			descripcion: m.descripcion ?? '',
+			promocional: m.promocional,
+			promoHasta: m.promoHasta ? m.promoHasta.slice(0, 16) : '',
+		});
+		setError(null);
+		setModalAbierto(true);
+	}
+
+	async function verHistorial(m: MembresiaResponse) {
+		setHistorial({ nombre: m.nombre, filas: await membresiasApi.historialPrecios(m.id) });
+	}
+
+	async function reactivar(id: number) {
+		await membresiasApi.reactivar(id);
+		recargar();
+	}
+
 	function abrirCrear() {
+		setEditandoId(null);
 		setForm(FORM_VACIO);
 		setError(null);
 		setModalAbierto(true);
@@ -44,11 +78,20 @@ export function MembresiasSection() {
 		setError(null);
 		setGuardando(true);
 		try {
-			await membresiasApi.crear(form);
+			const req = {
+				...form,
+				descripcion: form.descripcion.trim() || undefined,
+				promoHasta: form.promocional && form.promoHasta ? new Date(form.promoHasta).toISOString() : undefined,
+			};
+			if (editandoId !== null) {
+				await membresiasApi.actualizar(editandoId, req);
+			} else {
+				await membresiasApi.crear(req);
+			}
 			setModalAbierto(false);
 			recargar();
 		} catch (err) {
-			setError(err instanceof ApiError ? err.message : 'no se pudo crear la membresía');
+			setError(err instanceof ApiError ? err.message : 'no se pudo guardar la membresía');
 		} finally {
 			setGuardando(false);
 		}
@@ -94,7 +137,12 @@ export function MembresiasSection() {
 					<tbody role="rowgroup">
 						{membresias.map((m) => (
 							<tr role="row" key={m.id}>
-								<td role="cell" data-label="Nombre">{m.nombre}</td>
+								<td role="cell" data-label="Nombre">
+									{m.nombre}
+									{m.promocional && (
+										<span className="pill pill-en_reparacion">{m.promoVencida ? 'promo vencida' : 'promo'}</span>
+									)}
+								</td>
 								<td role="cell" data-label="Tipo">{m.tipo}</td>
 								<td role="cell" data-label="Dura">{m.duracionDias} día(s)</td>
 								<td role="cell" data-label="Min./viaje">{m.tiempoPermitidoMinutos}</td>
@@ -104,9 +152,19 @@ export function MembresiasSection() {
 								<td role="cell" data-label="$/min extra">${m.tarifaMinutoExtra}</td>
 								<td role="cell" data-label="Activa">{m.activa ? 'sí' : 'no'}</td>
 								<td role="cell" className="tabla-acciones">
-									{m.activa && (
+									<button className="boton-chico" onClick={() => abrirEditar(m)}>
+										Editar
+									</button>{' '}
+									<button className="boton-chico" onClick={() => verHistorial(m)}>
+										Precios
+									</button>{' '}
+									{m.activa ? (
 										<button className="boton-chico" onClick={() => desactivar(m.id)}>
 											Desactivar
+										</button>
+									) : (
+										<button className="boton-chico" onClick={() => reactivar(m.id)}>
+											Reactivar
 										</button>
 									)}
 								</td>
@@ -125,7 +183,7 @@ export function MembresiasSection() {
 
 			{modalAbierto && (
 				<Modal
-					title="Nueva membresía"
+					title={editandoId !== null ? 'Editar membresía' : 'Nueva membresía'}
 					description="Un plan que el cliente contrata y paga por adelantado. Mientras esté vigente, define cuántos viajes puede hacer por día, cuánto dura cada viaje y cuánto tiene que esperar entre uno y el siguiente."
 					onClose={() => setModalAbierto(false)}
 					footer={
@@ -134,7 +192,7 @@ export function MembresiasSection() {
 								Cancelar
 							</button>
 							<button onClick={crear} disabled={!form.nombre || guardando}>
-								{guardando ? 'Creando...' : 'Crear membresía'}
+								{guardando ? 'Guardando...' : editandoId !== null ? 'Guardar cambios' : 'Crear membresía'}
 							</button>
 						</>
 					}
@@ -197,7 +255,63 @@ export function MembresiasSection() {
 							/>
 						</Field>
 					</div>
+					<Field label="Beneficios" helpText="Texto libre que ve el cliente en la página de planes (opcional).">
+						<input
+							value={form.descripcion}
+							maxLength={500}
+							onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
+						/>
+					</Field>
+					<Field label="Plan promocional" helpText="Marcalo para una oferta; con fecha de fin deja de poder contratarse solo.">
+						<label>
+							<input
+								type="checkbox"
+								checked={form.promocional}
+								onChange={(e) => setForm({ ...form, promocional: e.target.checked })}
+							/>{' '}
+							Es una promoción
+						</label>
+					</Field>
+					{form.promocional && (
+						<Field label="Vale hasta" helpText="Vacío = sin fecha de fin.">
+							<input
+								type="datetime-local"
+								value={form.promoHasta}
+								onChange={(e) => setForm({ ...form, promoHasta: e.target.value })}
+							/>
+						</Field>
+					)}
 					{error && <p className="error">{error}</p>}
+				</Modal>
+			)}
+			{historial && (
+				<Modal title={`Historial de precios — ${historial.nombre}`} onClose={() => setHistorial(null)} ancho>
+					<div className="tabla-scroll">
+						<table className="tabla">
+							<thead>
+								<tr>
+									<th scope="col">Fecha</th>
+									<th scope="col">Precio</th>
+									<th scope="col">Minuto extra</th>
+									<th scope="col">Lo cambió</th>
+								</tr>
+							</thead>
+							<tbody>
+								{historial.filas.map((h) => (
+									<tr key={h.id}>
+										<td>{fechaHora(h.fecha)}</td>
+										<td>
+											{h.precioAnterior === null ? pesos(h.precioNuevo) : `${pesos(h.precioAnterior)} → ${pesos(h.precioNuevo)}`}
+										</td>
+										<td>
+											{h.tarifaAnterior === null ? pesos(h.tarifaNueva) : `${pesos(h.tarifaAnterior)} → ${pesos(h.tarifaNueva)}`}
+										</td>
+										<td>{h.adminEmail ?? '—'}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
 				</Modal>
 			)}
 		</section>

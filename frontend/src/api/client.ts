@@ -122,3 +122,29 @@ export const api = {
 	patch: <T>(path: string, body?: unknown, opciones?: Opciones) => request<T>('PATCH', path, { ...opciones, body }),
 	del: <T>(path: string, opciones?: Opciones) => request<T>('DELETE', path, opciones),
 };
+
+/**
+ * Baja un archivo (CSV) con el token de sesion. No pasa por request() porque la respuesta no es
+ * JSON; si el token vencio hace el mismo refresh y reintenta una vez.
+ */
+export async function descargarArchivo(path: string, reintentar = true): Promise<{ blob: Blob; nombre: string }> {
+	const token = getAccessToken();
+	const res = await fetch(`${BASE_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+
+	if (res.status === 401 && reintentar && (await intentarRefresh())) {
+		return descargarArchivo(path, false);
+	}
+	if (!res.ok) {
+		let mensaje = `error ${res.status}`;
+		try {
+			const data = await res.json();
+			mensaje = data.message ?? data.error ?? mensaje;
+		} catch {
+			// el cuerpo no era JSON: queda el mensaje por defecto
+		}
+		throw new ApiError(res.status, mensaje);
+	}
+	const disposicion = res.headers.get('Content-Disposition') ?? '';
+	const nombre = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposicion)?.[1] ?? 'reporte.csv';
+	return { blob: await res.blob(), nombre: decodeURIComponent(nombre) };
+}

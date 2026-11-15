@@ -19,6 +19,13 @@ export interface AdminContexto {
  */
 const GRUPOS = [
 	{
+		titulo: 'Información',
+		secciones: [
+			{ to: '/admin', end: true, label: 'Inicio', desc: 'Cómo está el sistema ahora' },
+			{ to: '/admin/reportes', end: false, label: 'Reportes', desc: 'Operación, ventas, soporte' },
+		],
+	},
+	{
 		titulo: 'Infraestructura',
 		secciones: [
 			{ to: 'estaciones', label: 'Estaciones', desc: 'Altas, anclajes y bajas' },
@@ -29,6 +36,7 @@ const GRUPOS = [
 		titulo: 'Flota',
 		secciones: [
 			{ to: 'flota', label: 'Bicicletas', desc: 'Estado y ubicación' },
+			{ to: 'operacion', label: 'Operación', desc: 'Rebalanceo, taller, inconsistencias' },
 			{ to: 'movimientos', label: 'Movimientos', desc: 'Traslados en lote' },
 			{ to: 'qr', label: 'Generar QR', desc: 'Stickers para las bicis' },
 		],
@@ -70,7 +78,7 @@ export function AdminPage() {
 						<ul aria-labelledby={`grupo-${g.titulo}`}>
 							{g.secciones.map((s) => (
 								<li key={s.to}>
-									<NavLink to={s.to}>
+									<NavLink to={s.to} end={'end' in s ? s.end : undefined}>
 										<span className="admin-sidebar-label">{s.label}</span>
 										<span className="admin-sidebar-desc">{s.desc}</span>
 									</NavLink>

@@ -1,5 +1,7 @@
 package com.mediconecta.modulos.flota.entity;
 
+import java.time.Instant;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -46,6 +48,13 @@ public class Bicicleta {
 	@JoinColumn(name = "almacen_id")
 	private Almacen almacen;
 
+	/**
+	 * Desde cuando esta en esta ubicacion (anclaje o almacen). Null en las bicis anteriores a
+	 * este campo. Cambiar solo el estado dentro del mismo almacen no lo reinicia.
+	 */
+	@Column(name = "ubicacion_desde")
+	private Instant ubicacionDesde;
+
 	protected Bicicleta() {
 	}
 
@@ -54,6 +63,7 @@ public class Bicicleta {
 		this.codigo = codigo;
 		this.estado = EstadoBicicleta.DESACTIVADA;
 		this.almacen = almacen;
+		this.ubicacionDesde = Instant.now();
 	}
 
 	/**
@@ -71,15 +81,22 @@ public class Bicicleta {
 	public void retirarDeAnclaje() {
 		this.anclaje = null;
 		this.estado = EstadoBicicleta.EN_VIAJE;
+		this.ubicacionDesde = Instant.now();
 	}
 
 	public void anclarEn(Anclaje anclaje) {
 		this.anclaje = anclaje;
 		this.almacen = null;
 		this.estado = EstadoBicicleta.DISPONIBLE;
+		this.ubicacionDesde = Instant.now();
 	}
 
 	public void moverAAlmacen(Almacen almacen, EstadoBicicleta nuevoEstado) {
+		boolean mismoLugar = this.almacen != null && almacen != null && this.almacen.getId() != null
+				&& this.almacen.getId().equals(almacen.getId());
+		if (!mismoLugar) {
+			this.ubicacionDesde = Instant.now();
+		}
 		this.almacen = almacen;
 		this.anclaje = null;
 		this.estado = nuevoEstado;
@@ -103,5 +120,9 @@ public class Bicicleta {
 
 	public Almacen getAlmacen() {
 		return almacen;
+	}
+
+	public Instant getUbicacionDesde() {
+		return ubicacionDesde;
 	}
 }

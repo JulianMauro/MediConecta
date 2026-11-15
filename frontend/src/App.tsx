@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -20,9 +21,14 @@ import {
 	AdminFlota,
 	AdminMembresias,
 	AdminMovimientos,
+	AdminOperacion,
 	AdminQr,
 	AdminUsuarios,
 } from './pages/admin/secciones';
+import { InicioAdmin } from './pages/admin/InicioAdmin';
+
+// Recharts pesa: la pantalla de reportes se baja solo cuando un admin entra a ella.
+const ReportesPage = lazy(() => import('./pages/admin/ReportesPage'));
 
 export default function App() {
 	return (
@@ -104,11 +110,21 @@ export default function App() {
 								</ProtectedRoute>
 							}
 						>
-							<Route index element={<Navigate to="estaciones" replace />} />
+							<Route index element={<InicioAdmin />} />
+							<Route path="reportes" element={<Navigate to="operacion" replace />} />
+							<Route
+								path="reportes/:area"
+								element={
+									<Suspense fallback={<p className="texto-suave">Cargando reportes…</p>}>
+										<ReportesPage />
+									</Suspense>
+								}
+							/>
 							<Route path="estaciones" element={<AdminEstaciones />} />
 							<Route path="almacenes" element={<AdminAlmacenes />} />
 							<Route path="flota" element={<AdminFlota />} />
 							<Route path="movimientos" element={<AdminMovimientos />} />
+							<Route path="operacion" element={<AdminOperacion />} />
 							<Route path="membresias" element={<AdminMembresias />} />
 							<Route path="qr" element={<AdminQr />} />
 							<Route path="usuarios" element={<AdminUsuarios />} />

@@ -49,6 +49,10 @@ public interface ViajeRepository extends JpaRepository<Viaje, Long> {
 	 */
 	Optional<Viaje> findFirstBySuscripcionIdAndFechaFinIsNotNullOrderByFechaFinDesc(Long suscripcionId);
 
+	/** Viajes sin cerrar que empezaron antes de una fecha: los que "se olvidaron" de devolver. */
+	@Query("select v from Viaje v join fetch v.usuario join fetch v.bicicleta where v.fechaFin is null and v.fechaInicio < :antesDe order by v.fechaInicio")
+	List<Viaje> abiertosDesde(@org.springframework.data.repository.query.Param("antesDe") Instant antesDe);
+
 	/** Viajes en curso ahora mismo: seedea el contador en memoria de UsuariosActivosService al arrancar. */
 	long countByFechaFinIsNull();
 }

@@ -22,6 +22,17 @@ public interface AnclajeRepository extends JpaRepository<Anclaje, Long> {
 
 	long countByEstacionId(Long estacionId);
 
+	/** Docks OCUPADO en los que no hay ninguna bici: quedaron trabados por un error. */
+	@Query("""
+			select a from Anclaje a join fetch a.estacion
+			where a.estado = com.mediconecta.modulos.estacion.entity.EstadoDock.OCUPADO
+			  and not exists (select b.id from Bicicleta b where b.anclaje = a)
+			""")
+	List<Anclaje> ocupadosSinBicicleta();
+
+	@Query("select a from Anclaje a join fetch a.estacion")
+	List<Anclaje> findAllConEstacion();
+
 	/** Bloquea el anclaje de destino: dos viajes que cierran a la vez no pueden ocupar el mismo. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select a from Anclaje a where a.id = :id")

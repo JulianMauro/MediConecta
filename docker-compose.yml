@@ -7,10 +7,9 @@
 #   frontend -> nginx: sirve la app web y reenvia /api al backend
 #   pgadmin  -> interfaz web de la base (opcional, solo para la PC)
 #
-# Para probarla desde otros dispositivos (por ejemplo la clase conectada al hotspot
-# de un celular) ver GUIA-CLASE.md. Solo el frontend esta abierto a la red: la base,
-# el broker, pgAdmin y la API directa quedan en 127.0.0.1 (solo esta PC). Es a
-# proposito: pgAdmin entra sin contrasena y ActiveMQ viene con admin/admin.
+# Todos los puertos quedan publicados solo en 127.0.0.1 (esta PC): nada de la app
+# se expone a la red. Es a proposito: pgAdmin entra sin contrasena y ActiveMQ viene
+# con admin/admin.
 #
 # Se comunican por la red interna "mediconecta-network". Dentro de esa red
 # cada servicio es alcanzable por su nombre, por eso la URL de la base
@@ -106,9 +105,7 @@ services:
       SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-}
       SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:5174,http://localhost:5175}
-      # Intentos de login fallidos por IP antes de bloquear. En clase subirlo (50):
-      # con Docker Desktop todos los celulares pueden llegar con la misma IP y 5
-      # errores de tipeo de cualquiera bloquearian a todos.
+      # Intentos de login fallidos por IP antes de bloquear.
       LOGIN_MAX_INTENTOS: ${LOGIN_MAX_INTENTOS:-5}
       # Mercado Pago. Sin MP_ACCESS_TOKEN los pagos quedan en modo simulado.
       MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
@@ -116,7 +113,7 @@ services:
       MP_NOTIFICATION_URL: ${MP_NOTIFICATION_URL:-}
       MP_FRONTEND_URL: ${MP_FRONTEND_URL:-http://localhost}
     ports:
-      # Solo esta PC (npm run dev, docker/datos-prueba.sh). La red entra por el frontend.
+      # Solo esta PC (npm run dev, docker/datos-prueba.sh).
       - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
@@ -141,11 +138,9 @@ services:
         VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
     container_name: mediconecta-frontend
     ports:
-      # La unica entrada desde la red. Si el 80 esta ocupado en la PC: PUERTO_WEB=8081
-      # en el .env, y la URL pasa a ser http://IP:8081
-      - "${PUERTO_WEB:-80}:80"
-      # https: hace falta para que los celulares puedan usar la camara y escanear el QR.
-      - "${PUERTO_WEB_HTTPS:-443}:443"
+      # Solo esta PC: http://localhost. Si el 80 esta ocupado: PUERTO_WEB=8081 en el
+      # .env y la URL pasa a ser http://localhost:8081
+      - "127.0.0.1:${PUERTO_WEB:-80}:80"
     depends_on:
       backend:
         # nginx resuelve "backend" al arrancar: si todavia no existe, no levanta.

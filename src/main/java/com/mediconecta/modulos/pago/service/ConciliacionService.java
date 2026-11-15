@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mediconecta.modulos.membresia.entity.EstadoSuscripcion;
+import com.mediconecta.modulos.membresia.repository.SuscripcionUsuarioRepository;
 import com.mediconecta.modulos.pago.dto.PagoAdminDto.ConciliacionResponse;
 import com.mediconecta.modulos.pago.dto.PagoAdminDto.FilaConciliacion;
 import com.mediconecta.modulos.pago.entity.ConceptoPago;
@@ -32,12 +33,15 @@ import com.mediconecta.modulos.pago.repository.PagoRepository;
 public class ConciliacionService {
 
 	private final PagoRepository pagoRepository;
+	private final SuscripcionUsuarioRepository suscripcionRepository;
 	private final MercadoPagoCliente cliente;
 	private final int maxConsultas;
 
-	public ConciliacionService(PagoRepository pagoRepository, MercadoPagoCliente cliente,
+	public ConciliacionService(PagoRepository pagoRepository, SuscripcionUsuarioRepository suscripcionRepository,
+			MercadoPagoCliente cliente,
 			@Value("${app.mercadopago.conciliacion-max-consultas:150}") int maxConsultas) {
 		this.pagoRepository = pagoRepository;
+		this.suscripcionRepository = suscripcionRepository;
 		this.cliente = cliente;
 		this.maxConsultas = maxConsultas;
 	}
@@ -87,6 +91,11 @@ public class ConciliacionService {
 				conDiferencias, totalRegistrado, conPasarela ? totalPasarela : null, sinRevisar, aMirar);
 	}
 
+	private boolean tieneSuscripcionDelPlan(Pago p) {
+		return p.getMembresia() != null && suscripcionRepository.findByUsuarioId(p.getUsuario().getId()).stream()
+				.anyMatch(s -> s.getMembresia().getId().equals(p.getMembresia().getId()));
+	}
+
 	private boolean necesitaConsulta(Pago p) {
 		return p.getEstado() == EstadoPago.PENDIENTE || PagoAdminService.esIdDeMercadoPago(p.getReferenciaPasarela());
 	}
@@ -96,9 +105,10 @@ public class ConciliacionService {
 			if (p.getReferenciaPasarela() == null || p.getReferenciaPasarela().isBlank()) {
 				return fila(p, null, null, "PAGADO_SIN_REFERENCIA", "Figura pagado pero no tiene referencia de cobro.");
 			}
-			if (p.getConcepto() == ConceptoPago.MEMBRESIA && p.getSuscripcion() == null) {
+			// Los pagos anteriores al vinculo pago-suscripcion no lo tienen: se busca igual una del mismo usuario y plan.
+			if (p.getConcepto() == ConceptoPago.MEMBRESIA && p.getSuscripcion() == null && !tieneSuscripcionDelPlan(p)) {
 				return fila(p, null, null, "SIN_SUSCRIPCION",
-						"Plan cobrado sin suscripción asociada (puede ser un pago anterior a este control).");
+						"Plan cobrado y el usuario nunca tuvo una suscripción de ese plan.");
 			}
 			if (p.getSuscripcion() != null && p.getSuscripcion().getEstado() == EstadoSuscripcion.CANCELADA) {
 				return fila(p, null, null, "OK", "Suscripción cancelada después del cobro.");

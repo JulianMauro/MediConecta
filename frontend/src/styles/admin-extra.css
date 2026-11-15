@@ -101,15 +101,15 @@
 }
 
 .sistema-ok {
-	--sistema-color: #3fb950;
+	--sistema-color: #6ee7a8;
 }
 
 .sistema-aviso {
-	--sistema-color: #d29922;
+	--sistema-color: #f2c14e;
 }
 
 .sistema-error {
-	--sistema-color: #f85149;
+	--sistema-color: #ff8b8b;
 }
 
 .sistema-punto {

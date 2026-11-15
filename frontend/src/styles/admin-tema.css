@@ -1,0 +1,561 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/*
+ * Tema del panel de administración — "Psicodelia contenida".
+ * Implementa el manual de diseño del panel (Panel Admin - Manual de diseño, v1.0):
+ *
+ *   - El color intenso vive en el MARCO (12 px alrededor del panel) y en una franja de 6 px
+ *     bajo el encabezado. El área de datos es oscura, de contraste medio y sin ruido.
+ *   - Lila = lo accionable. Verde / ámbar / rojo = estado, siempre con símbolo y texto.
+ *   - Sin sombras en tarjetas, sin patrón detrás de datos, transiciones de 120 ms.
+ *
+ * Alcance: todo cuelga de `.admin-layout` (y de los modales, que React monta fuera del panel y
+ * por eso se enganchan con `:root[data-panel='admin']`, que AdminPage pone mientras está
+ * abierto). Nada de esto toca la parte del cliente. Como el resto de la app ya se arma con
+ * tokens (--superficie, --texto, --acento...), la mayor parte del trabajo es reasignarlos acá:
+ * las tarjetas, tablas y formularios viejos se adaptan solos.
+ */
+
+.admin-layout,
+:root[data-panel='admin'] .modal-fondo {
+	/* Superficies, de más profundo a más elevado */
+	--fondo: #0f121a;
+	--superficie: #1a1f2b;
+	--superficie-2: #262d3d;
+	--superficie-hover: #161b26;
+	--borde: #2c3446;
+	--borde-fuerte: #3a4358;
+
+	/* Texto */
+	--texto: #eceff6;
+	--texto-fuerte: #eceff6;
+	--texto-suave: #98a2b8;
+	--texto-suave-en-acento: #b4bdd0;
+	--texto-sobre-acento: #1b1030;
+
+	/* Acento */
+	--acento: #d6b4ff;
+	--acento-hover: #e6cdff;
+	--acento-suave: #2a2240;
+	--decorativo: #7a3cff;
+	--foco: #d6b4ff;
+
+	/* Estado */
+	--ok-texto: #6ee7a8;
+	--ok-fondo: #12301f;
+	--error-texto: #ff8b8b;
+	--error-fondo: #3a1c26;
+	--aviso-texto: #f2c14e;
+	--aviso-fondo: #33290f;
+
+	/* Tipografía */
+	--fuente: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+	--fuente-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+	--fuente-display: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+
+	/* Radios: 8 chips y campos, 12 filas, 16 paneles, 999 estados */
+	--radio-chico: 8px;
+	--radio: 12px;
+	--radio-grande: 16px;
+	--forma-panel: 16px;
+	--forma-panel-alt: 16px;
+	--forma-tarjeta: 12px;
+	--forma-tarjeta-alt: 12px;
+	--forma-control: 10px;
+
+	/* Sin sombras */
+	--elev-1: none;
+	--elev-2: none;
+	--elev-3: none;
+	--elev-tarjeta: none;
+
+	--transicion: 120ms ease;
+	--psico: 0;
+	color-scheme: dark;
+	font-family: var(--fuente);
+	color: var(--texto);
+}
+
+/* ------------------------------------------------------------------ marco y encabezado */
+
+/* El panel es la superficie oscura; el patrón del fondo de la app queda como marco de 12 px. */
+.contenido.admin-layout {
+	max-width: none;
+	width: calc(100% - 24px);
+	margin: 0 auto 12px;
+	padding: 12px;
+	background: #0f121a;
+	border-radius: 12px;
+	gap: 0 12px;
+}
+
+:root[data-panel='admin'] .admin-layout .admin-titulo {
+	grid-area: titulo;
+	margin: 0 0 12px;
+	padding: 8px 8px 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	clip-path: none;
+	mask: none;
+	filter: none;
+	animation: none;
+}
+
+:root[data-panel='admin'] .admin-layout .admin-titulo::before {
+	content: none;
+}
+
+/* La franja de 6 px bajo el encabezado de página. */
+:root[data-panel='admin'] .admin-layout .admin-titulo::after {
+	content: '';
+	/* El modo "ticket" usa este pseudo-elemento como velo troquelado: se deshace todo eso. */
+	position: static;
+	inset: auto;
+	z-index: auto;
+	mask: none;
+	-webkit-mask: none;
+	pointer-events: auto;
+	display: block;
+	height: 6px;
+	margin-top: 14px;
+	border-radius: 3px;
+	background: linear-gradient(90deg, #ff6b3d, #c33ad0, #7a3cff, #2fb6d8, #8fd14f);
+}
+
+:root[data-panel='admin'] .admin-layout .admin-titulo h1 {
+	margin: 0;
+	background: none;
+	-webkit-background-clip: initial;
+	background-clip: initial;
+	-webkit-text-fill-color: #eceff6;
+	color: #eceff6;
+	font: 800 28px/1.15 var(--fuente);
+	letter-spacing: -0.01em;
+	text-shadow: none;
+	animation: none;
+}
+
+/* ------------------------------------------------------------------ menú lateral */
+
+.admin-layout .admin-sidebar {
+	background: #161b26;
+	border: 1px solid #2c3446;
+	border-radius: 12px;
+	box-shadow: none;
+	padding: 16px 12px;
+}
+
+.admin-layout .admin-sidebar-grupo + .admin-sidebar-grupo {
+	margin-top: 18px;
+}
+
+.admin-layout .admin-sidebar-titulo {
+	margin: 0 0 4px;
+	padding: 0 10px 4px;
+	font: 700 11px var(--fuente);
+	letter-spacing: 0.12em;
+	color: #7d879c;
+	text-transform: uppercase;
+}
+
+.admin-layout .admin-sidebar a {
+	padding: 8px 10px;
+	border: 1px solid transparent;
+	border-radius: 10px;
+	transition: background 120ms ease, border-color 120ms ease;
+}
+
+.admin-layout .admin-sidebar a:hover {
+	background: #1f2535;
+}
+
+/* Halo suave lila detrás del ítem activo. */
+.admin-layout .admin-sidebar a.active {
+	background: linear-gradient(135deg, #2c2347, #1e2a45);
+	border-color: #6a55a0;
+	box-shadow: 0 0 18px rgba(176, 130, 255, 0.25);
+}
+
+.admin-layout .admin-sidebar-label {
+	font: 700 14px var(--fuente);
+	color: #eceff6;
+}
+
+.admin-layout .admin-sidebar a.active .admin-sidebar-label {
+	color: #e6cdff;
+}
+
+.admin-layout .admin-sidebar-desc,
+.admin-layout .admin-sidebar a.active .admin-sidebar-desc {
+	font: 400 12px var(--fuente);
+	color: #8c96ab;
+}
+
+/* ------------------------------------------------------------------ tarjetas */
+
+:root[data-panel='admin'] .admin-layout .tarjeta {
+	background: #1a1f2b;
+	border: 1px solid #2c3446;
+	border-radius: 12px;
+	padding: 24px;
+	box-shadow: none;
+	clip-path: none;
+	mask: none;
+	-webkit-mask: none;
+	filter: none;
+	animation: none;
+	transform: none;
+}
+
+:root[data-panel='admin'] .admin-layout .tarjeta::before,
+:root[data-panel='admin'] .admin-layout .tarjeta::after {
+	content: none;
+	display: none;
+}
+
+/* Tarjeta dentro de tarjeta: pierde marco (misma regla que la base, con más peso). */
+:root[data-panel='admin'] .admin-layout .tarjeta .tarjeta {
+	background: none;
+	border: 0;
+	padding: 0;
+}
+
+.admin-layout .tarjeta h2,
+.admin-layout .tarjeta-encabezado h2 {
+	font: 800 22px var(--fuente);
+	letter-spacing: -0.01em;
+	color: #eceff6;
+	background: none;
+	-webkit-text-fill-color: currentColor;
+}
+
+.admin-layout .tarjeta h3 {
+	font: 700 16px var(--fuente);
+	color: #eceff6;
+}
+
+.admin-layout .ayuda,
+.admin-layout .campo-ayuda {
+	color: #98a2b8;
+	font-size: 14px;
+}
+
+.admin-layout a {
+	color: #d6b4ff;
+}
+
+.admin-layout a:hover {
+	color: #f0deff;
+}
+
+/* ------------------------------------------------------------------ botones */
+
+/* Primario: lila relleno. Una sola acción así por vista. */
+:root[data-panel='admin'] .admin-layout button:not([class]),
+:root[data-panel='admin'] .modal-fondo button:not([class]) {
+	font: 700 14px var(--fuente);
+	background: #d6b4ff;
+	color: #1b1030;
+	border: 0;
+	border-radius: 10px;
+	padding: 11px 18px;
+	min-height: 0;
+	box-shadow: none;
+	filter: none;
+	transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+:root[data-panel='admin'] .admin-layout button:not([class]):hover:not(:disabled),
+:root[data-panel='admin'] .modal-fondo button:not([class]):hover:not(:disabled) {
+	background: #e6cdff;
+	box-shadow: none;
+	filter: none;
+}
+
+/* Secundario: gris. */
+:root[data-panel='admin'] .admin-layout .boton-secundario,
+:root[data-panel='admin'] .modal-fondo .boton-secundario {
+	font-weight: 600;
+	background: #262d3d;
+	color: #eceff6;
+	border: 1px solid #323a4d;
+	padding: 10px 16px;
+}
+
+:root[data-panel='admin'] .admin-layout .boton-secundario:hover:not(:disabled),
+:root[data-panel='admin'] .modal-fondo .boton-secundario:hover:not(:disabled) {
+	background: #2e3649;
+	border-color: #3a4358;
+}
+
+/* Acción de fila (Editar, Reactivar, pestañas): contorno lila. */
+:root[data-panel='admin'] .admin-layout .boton-chico {
+	font: 600 13px var(--fuente);
+	background: transparent;
+	color: #d6b4ff;
+	border: 1px solid #5b4a7a;
+	padding: 8px 14px;
+	margin-left: 0;
+}
+
+:root[data-panel='admin'] .admin-layout .boton-chico:hover:not(:disabled) {
+	background: #2a2240;
+	color: #e6cdff;
+}
+
+:root[data-panel='admin'] .admin-layout .boton-chico.activo {
+	background: #2a2240;
+	border-color: #d6b4ff;
+	color: #e6cdff;
+}
+
+:root[data-panel='admin'] .admin-layout .boton-texto {
+	background: none;
+	color: #d6b4ff;
+	border: 0;
+	padding: 6px;
+}
+
+/* Peligro: solo con borde, nunca relleno. */
+:root[data-panel='admin'] .admin-layout .boton-peligro {
+	background: transparent;
+	color: #ff8b8b;
+	border: 1px solid #6b3340;
+	padding: 8px 14px;
+	font-weight: 600;
+}
+
+:root[data-panel='admin'] .admin-layout .boton-peligro:hover:not(:disabled) {
+	background: #3a1c26;
+}
+
+.admin-layout button:disabled {
+	opacity: 0.5;
+}
+
+/* ------------------------------------------------------------------ campos */
+
+:root[data-panel='admin'] .admin-layout input:not([type='checkbox']):not([type='radio']),
+:root[data-panel='admin'] .admin-layout select,
+:root[data-panel='admin'] .admin-layout textarea,
+:root[data-panel='admin'] .modal-fondo input:not([type='checkbox']):not([type='radio']),
+:root[data-panel='admin'] .modal-fondo select,
+:root[data-panel='admin'] .modal-fondo textarea {
+	font: 500 14px var(--fuente);
+	background: #12151d;
+	color: #eceff6;
+	border: 1px solid #323a4d;
+	border-radius: 8px;
+	padding: 11px 12px;
+	min-height: 0;
+	outline: none;
+	box-shadow: none;
+}
+
+:root[data-panel='admin'] .admin-layout input:focus,
+:root[data-panel='admin'] .admin-layout select:focus,
+:root[data-panel='admin'] .admin-layout textarea:focus,
+:root[data-panel='admin'] .modal-fondo input:focus,
+:root[data-panel='admin'] .modal-fondo select:focus,
+:root[data-panel='admin'] .modal-fondo textarea:focus {
+	border-color: #d6b4ff;
+	box-shadow: 0 0 0 3px rgba(214, 180, 255, 0.2);
+}
+
+.admin-layout input::placeholder,
+:root[data-panel='admin'] .modal-fondo input::placeholder {
+	color: #7d879c;
+}
+
+:root[data-panel='admin'] .admin-layout .campo label,
+:root[data-panel='admin'] .modal-fondo .campo label {
+	font: 600 12px var(--fuente);
+	letter-spacing: 0.04em;
+	color: #98a2b8;
+	text-transform: uppercase;
+}
+
+.admin-layout input[type='checkbox'],
+.admin-layout input[type='radio'] {
+	accent-color: #d6b4ff;
+}
+
+/* ------------------------------------------------------------------ estados */
+
+/* Cada estado combina color, símbolo y texto: nunca depende solo del color. */
+:root[data-panel='admin'] .admin-layout .pill,
+:root[data-panel='admin'] .modal-fondo .pill {
+	font: 700 12px var(--fuente);
+	letter-spacing: 0.04em;
+	background: #262d3d;
+	color: #b4bdd0;
+	border: 1px solid #3a4358;
+	border-radius: 999px;
+	padding: 5px 12px;
+	text-transform: uppercase;
+}
+
+.admin-layout .pill::before {
+	content: '○ ';
+}
+
+.admin-layout .pill-disponible {
+	background: #12301f;
+	color: #6ee7a8;
+	border-color: #2a6b47;
+}
+
+.admin-layout .pill-disponible::before {
+	content: '● ';
+}
+
+.admin-layout .pill-en_viaje {
+	background: #262d3d;
+	color: #b4bdd0;
+	border-color: #3a4358;
+}
+
+.admin-layout .pill-en_reparacion {
+	background: #33290f;
+	color: #f2c14e;
+	border-color: #6e5a1e;
+}
+
+.admin-layout .pill-en_reparacion::before {
+	content: '▲ ';
+}
+
+.admin-layout .pill-desactivada {
+	background: #3a1c26;
+	color: #ff8b8b;
+	border-color: #7a3343;
+}
+
+.admin-layout .pill-desactivada::before {
+	content: '■ ';
+}
+
+.admin-layout .aviso {
+	border-radius: 10px;
+	font-size: 14px;
+}
+
+.admin-layout .aviso-ok {
+	background: #12301f;
+	color: #6ee7a8;
+}
+
+.admin-layout .aviso-alerta {
+	background: #33290f;
+	color: #f2c14e;
+}
+
+.admin-layout .error {
+	color: #ff8b8b;
+}
+
+/* ------------------------------------------------------------------ tablas y listas */
+
+.admin-layout .tabla {
+	font-size: 14px;
+}
+
+.admin-layout .tabla caption {
+	font: 600 12px var(--fuente);
+	color: #98a2b8;
+}
+
+.admin-layout .tabla th {
+	font: 700 11px var(--fuente);
+	letter-spacing: 0.08em;
+	color: #98a2b8;
+	border-bottom: 1px solid #2c3446;
+	padding: 10px 12px;
+}
+
+.admin-layout .tabla td {
+	padding: 12px;
+	border-bottom: 1px solid #262d3d;
+	color: #eceff6;
+}
+
+.admin-layout .tabla tbody tr:hover {
+	background: #161b26;
+}
+
+.admin-layout .lista-simple li {
+	background: #12151d;
+	border: 1px solid #2c3446;
+	border-radius: 12px;
+	padding: 14px 16px;
+	box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ modales (montados fuera del panel) */
+
+:root[data-panel='admin'] .modal-caja {
+	background: #1a1f2b;
+	border: 1px solid #2c3446;
+	border-radius: 16px;
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+	color: #eceff6;
+	font-family: var(--fuente);
+	clip-path: none;
+	mask: none;
+	-webkit-mask: none;
+}
+
+:root[data-panel='admin'] .modal-caja::before,
+:root[data-panel='admin'] .modal-caja::after {
+	content: none;
+}
+
+:root[data-panel='admin'] .modal-fondo .modal-encabezado h2 {
+	font: 800 20px var(--fuente);
+	color: #eceff6;
+	background: none;
+	-webkit-text-fill-color: currentColor;
+}
+
+:root[data-panel='admin'] .modal-fondo .modal-descripcion,
+:root[data-panel='admin'] .modal-fondo .campo-ayuda {
+	color: #98a2b8;
+}
+
+:root[data-panel='admin'] .modal-fondo .modal-cerrar {
+	background: transparent;
+	color: #98a2b8;
+	border: 0;
+	padding: 6px 10px;
+}
+
+/* ------------------------------------------------------------------ movimiento */
+
+@media (prefers-reduced-motion: reduce) {
+	.admin-layout *,
+	:root[data-panel='admin'] .modal-fondo * {
+		transition: none !important;
+	}
+}
+
+/* ------------------------------------------------------------------ filas clickeables (listas expandibles) */
+
+:root[data-panel='admin'] .admin-layout .fila-clickeable {
+	background: #12151d;
+	color: #eceff6;
+	border: 1px solid #2c3446;
+	border-radius: 12px;
+	padding: 14px 16px;
+	font: 700 14px var(--fuente);
+	box-shadow: none;
+	filter: none;
+}
+
+:root[data-panel='admin'] .admin-layout .fila-clickeable:hover:not(:disabled) {
+	background: #12151d;
+	border-color: #4a3f66;
+	box-shadow: none;
+	filter: none;
+}

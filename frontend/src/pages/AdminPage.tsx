@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import '../styles/admin-tema.css';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { tieneRol } from '../lib/roles';
@@ -109,6 +110,14 @@ export function AdminPage() {
 	const notificarCambio = () => setRefrescarSenal((n) => n + 1);
 	const contexto: AdminContexto = { refrescarSenal, notificarCambio };
 	const { usuario } = useAuth();
+
+	// Engancha el tema oscuro del panel (admin-tema.css), tambien para los modales que se montan fuera de el.
+	useEffect(() => {
+		document.documentElement.dataset.panel = 'admin';
+		return () => {
+			delete document.documentElement.dataset.panel;
+		};
+	}, []);
 
 	const grupos = GRUPOS.map((g) => ({
 		...g,

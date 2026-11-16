@@ -14,7 +14,7 @@ if ($LASTEXITCODE -ne 0) {
 
 # IP de esta PC en la red local (se descartan las virtuales de Docker/WSL).
 $ips = Get-NetIPAddress -AddressFamily IPv4 |
-	Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' -and $_.InterfaceAlias -notmatch 'vEthernet|Loopback|WSL|Docker' } |
+	Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.|192\.168\.56\.)' -and $_.InterfaceAlias -notmatch 'vEthernet|Loopback|WSL|Docker|VirtualBox|VMware|Host-Only' } |
 	Select-Object -ExpandProperty IPAddress
 
 Write-Host ""

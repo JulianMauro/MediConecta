@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useGoogleMaps } from '../../hooks/useGoogleMaps';
+import { iconoEstacion } from './iconoEstacion';
 import type { EstacionConDisponibilidad } from '../../hooks/useEstaciones';
 
 interface Props {
@@ -35,6 +36,9 @@ export function MapaEstaciones({ estaciones, seleccionadaId, onSeleccionar }: Pr
 	// Los pines se guardan en un ref y no en estado: no se dibujan en el JSX, son
 	// objetos que hay que poder recuperar para borrarlos del mapa.
 	const pines = useRef<Map<number, google.maps.Marker>>(new Map());
+	// La seleccion se lee desde un ref para que cambiarla no vuelva a encuadrar todo el mapa.
+	const seleccionadaRef = useRef(seleccionadaId);
+	seleccionadaRef.current = seleccionadaId;
 
 	// 1. Crear el mapa.
 	useEffect(() => {
@@ -73,7 +77,8 @@ export function MapaEstaciones({ estaciones, seleccionadaId, onSeleccionar }: Pr
 				pines.current.set(estacion.id, pin);
 			}
 			pin.setPosition({ lat: estacion.latitud, lng: estacion.longitud });
-			pin.setLabel(String(estacion.bicisDisponibles));
+			// Bicicleta sobre las rayas del fondo, con la cantidad de bicis disponibles abajo.
+			pin.setIcon(iconoEstacion(estacion.bicisDisponibles, estacion.id === seleccionadaRef.current));
 		}
 
 		// Encuadra todas las estaciones la primera vez que hay datos.
@@ -84,6 +89,13 @@ export function MapaEstaciones({ estaciones, seleccionadaId, onSeleccionar }: Pr
 			map.fitBounds(limites, 48);
 		}
 	}, [estaciones, onSeleccionar, estado]);
+
+	// 2b. Resaltar el pin de la estacion seleccionada (mas grande y con aro), sin tocar el encuadre.
+	useEffect(() => {
+		for (const estacion of estaciones) {
+			pines.current.get(estacion.id)?.setIcon(iconoEstacion(estacion.bicisDisponibles, estacion.id === seleccionadaId));
+		}
+	}, [seleccionadaId, estaciones, estado]);
 
 	// 3. Centrar en la estacion seleccionada.
 	useEffect(() => {

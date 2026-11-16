@@ -83,7 +83,7 @@ export function MapaEstaciones({ estaciones, seleccionadaId, onSeleccionar }: Pr
 			for (const e of conCoordenadas) limites.extend({ lat: e.latitud!, lng: e.longitud! });
 			map.fitBounds(limites, 48);
 		}
-	}, [estaciones, onSeleccionar]);
+	}, [estaciones, onSeleccionar, estado]);
 
 	// 3. Centrar en la estacion seleccionada.
 	useEffect(() => {
@@ -92,7 +92,7 @@ export function MapaEstaciones({ estaciones, seleccionadaId, onSeleccionar }: Pr
 		const estacion = estaciones.find((e) => e.id === seleccionadaId);
 		if (estacion?.latitud == null || estacion.longitud == null) return;
 		map.panTo({ lat: estacion.latitud, lng: estacion.longitud });
-	}, [seleccionadaId, estaciones]);
+	}, [seleccionadaId, estaciones, estado]);
 
 	// Al desmontar, los pines se sacan del mapa: si no, quedan referenciados por el
 	// objeto de Google y no los junta el recolector.

@@ -11,6 +11,10 @@
 # se expone a la red. Es a proposito: pgAdmin entra sin contrasena y ActiveMQ viene
 # con admin/admin.
 #
+# Para abrirla a la red local (por ejemplo, probar desde los celulares) existe el
+# contenedor "red", que NO arranca con un "up" normal: .\red-abrir.ps1 lo enciende y
+# .\red-cerrar.ps1 lo apaga. Es la unica puerta hacia afuera y solo reenvia al front.
+#
 # Se comunican por la red interna "mediconecta-network". Dentro de esa red
 # cada servicio es alcanzable por su nombre, por eso la URL de la base
 # apunta a "postgres" y no a "localhost" (lo mismo para "activemq").
@@ -145,6 +149,22 @@ services:
       backend:
         # nginx resuelve "backend" al arrancar: si todavia no existe, no levanta.
         condition: service_healthy
+    networks:
+      - mediconecta-network
+
+  red:
+    # Puerta a la red local. El "profile" hace que no se levante con el resto: solo
+    # existe cuando se lo pide (red-abrir.ps1 / docker compose --profile red up -d red).
+    # Mientras no corra, ningun dispositivo de la red alcanza la app.
+    profiles: ["red"]
+    build: ./docker/red
+    container_name: mediconecta-red
+    ports:
+      # https en todas las interfaces: es lo unico de la app que sale de esta PC.
+      # Si el 443 esta ocupado: PUERTO_RED_HTTPS=8443 en el .env.
+      - "${PUERTO_RED_HTTPS:-443}:443"
+    depends_on:
+      - frontend
     networks:
       - mediconecta-network
 

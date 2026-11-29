@@ -4,6 +4,15 @@ Relevamiento del 29/11/2026 sobre la rama `panel-admin-completo` (commit `218042
 Todo lo marcado como **medido** se corrió hoy. Lo marcado **sin verificar** no se pudo
 revisar desde el repo (Jira, PDF de criterios).
 
+Fuentes: texto del 3er checkpoint / entrega final (criterios de testing) y la consigna
+general `TP_Integrador_DesarrolloAplicacionesII.docx` (Sección 6). **Falta conseguir el PDF
+de "Criterios de Testing"** con la condición G que no figura en el texto y los umbrales
+completos de los ejes A–E.
+
+> ⚠️ **Fechas contradictorias:** la consigna general dice Entrega Final el 21/12 en el
+> cronograma y el 30/11 en el detalle; el texto de testing dice checkpoint 30/11 y final
+> 07/12. Confirmar con la cátedra por Teams.
+
 > Recordatorio: G1 a G9 son eliminatorias. Si falla una sola, la entrega queda desaprobada,
 > sin importar cómo estén los ejes A a E.
 
@@ -27,6 +36,32 @@ revisar desde el repo (Jira, PDF de criterios).
 
 Quedaron dos cuentas de prueba creadas por el smoke test (`qa…@test.com`, ids 64 y 65)
 y tres tickets (41, 43). Se pueden marcar como cuenta de prueba desde el panel de Usuarios.
+
+---
+
+## 0.b Checklist obligatorio de la consigna general (Sección 6 del TP Integrador)
+
+Aplica sin excepción, incluido un dominio propio como PeopleBikes.
+
+| Requisito | Estado | Qué falta |
+|---|---|---|
+| ≥ 6 componentes de negocio con interfaz explícita y documentada | ✅ | `COMPONENTES.md` / `MODULOS.md` |
+| ≥ 1 componente **stateful** y 1 **stateless**, justificados por escrito | ❌ | Ningún documento lo menciona. Candidatos: stateful = el viaje en curso (bici tomada, tiempo corriendo) o el rate limit de login en memoria; stateless = los services REST con JWT. Mostrar evidencia del ciclo de vida que gestiona el contenedor (`@PostConstruct` / `@PreDestroy`, scope del bean). |
+| Capas presentación / negocio / datos en cada componente | ✅ | controller / service / repository |
+| ≥ 3 patrones de diseño justificados | ✅ | `patrones.md` |
+| **≥ 1 integración SOAP con su WSDL** (sistema externo legado) | ❌ | No existe. Ya era obligatoria en el 2.º parcial (09/11). Ver §2. Idea de dominio: sistema legado municipal de habilitación de estaciones, o validación de identidad/DNI de un registro público. |
+| ≥ 1 integración REST con partner moderno | ✅ | Mercado Pago (y Google Geocoding) |
+| Cola punto a punto | ✅ | `tickets.nuevos` (y `chat.p2p`) |
+| **Tópico publicación/suscripción** | ❌ | `viaje.eventos` está en la configuración pero nadie publica ni se suscribe. Publicar "viaje finalizado" con ≥ 2 suscriptores (ej.: notificaciones/strikes y taller por viajes acumulados). Necesita `setPubSubDomain(true)` en su listener factory. |
+| Seguridad declarativa por rol en ≥ 2 operaciones | ✅ | `@PreAuthorize` |
+| Transacciones declarativas en un flujo crítico de varios pasos | ✅ | `@Transactional` (contratar → pagar → activar suscripción). Preparar la explicación de qué pasa ante una falla a mitad. |
+| Stack consistente y justificado | ✅ | Spring Boot |
+| Git incremental con **participación visible de todos** | ⚠️ | Hoy: AgusPuli 27, Claude 5, Julián Mauro 2 commits. Que cada integrante commitee su parte con su usuario. |
+| Declaración de uso de IA en cada entrega obligatoria | ❌ | Ver G "Declaración de uso de IA". |
+| Documentación final consolidada (10–15 páginas) | ⚠️ | Hay mucha documentación suelta; falta el documento final en PDF con arquitectura, decisiones, patrones, integración, aprendizajes, trabajo futuro y la reflexión "qué cambiaríamos". |
+
+Puntos extra opcionales (Sección 7): resiliencia ante caída de un externo, un componente
+en otra tecnología, escalado horizontal bajo carga, ≥ 2 ADR.
 
 ---
 
@@ -148,7 +183,7 @@ Hoy no existe registro de defectos. Detectados en este relevamiento (cargar en J
 | **30/11** (checkpoint) | PR `panel-admin-completo` → `main`. Asignar QA en Jira. Mostrar este documento como plan. |
 | 01/12 | CI con JaCoCo + build del front + gitleaks. Problem Details en toda la API. Timeout 5 s de MP. |
 | 02/12 | Outbox + volumen de ActiveMQ + DLQ + consumidor idempotente (cierra D-01, D-04). Idempotency-Key y ETag. |
-| 03/12 | Integración SOAP (con Fault y XXE) + gateway de IA con su funcionalidad. |
+| 03/12 | Integración SOAP con WSDL (con Fault y XXE) + tópico `viaje.eventos` con 2 suscriptores + gateway de IA con su funcionalidad. Justificar stateful/stateless por escrito. |
 | 04/12 | Tests hasta 80/70 de cobertura. PIT ≥ 60 %. Sonar en verde. |
 | 05/12 | k6 (p95), ZAP, Lighthouse, re-correr seguridad. Cargar defectos y workarounds. |
 | 06/12 | Plan de pruebas, matriz, informe, declaración de IA, manual. Ensayo de demo desde clon limpio. |

@@ -306,3 +306,27 @@ La excepción es el webhook de Mercado Pago (`POST /api/pagos/webhook/mercadopag
 es público porque lo llama Mercado Pago sin JWT. Lo protegen la firma `x-signature`
 (HMAC-SHA256) y, sobre todo, que el backend nunca le cree al cuerpo: vuelve a pedir el
 pago a la API de Mercado Pago.
+
+---
+
+## Módulo `reportes` (solo lectura)
+
+Alimenta el Inicio del panel (`GET /api/reportes/resumen`) y las cinco pestañas de reportes
+(`/operacion`, `/comercial`, `/soporte`, `/flota`, `/usuarios`, más `/{area}/csv`). Todo con
+`@PreAuthorize("hasRole('ADMIN')")`, así que entra también el SUPERADMIN.
+
+**Es la excepción a la regla de las flechas:** sus repositorios (`ReporteRepository` y
+`ReporteNegocioRepository`) leen las entidades de viaje, pago, suscripción, tickets, strike,
+soporte, flota, estación y logística directo, sin pasar por sus servicios (acoplamiento por
+datos, línea punteada). Se acepta porque el módulo no escribe nada y por lo tanto no puede
+saltearse ninguna regla de negocio. Si un día un reporte necesita escribir, deja de ser parte
+de este módulo.
+
+- Las consultas traen **proyecciones** (records), no entidades, y agrupan por día u hora **en
+  Java** (`Agrupador`), porque `date_trunc ... at time zone` es de PostgreSQL y el perfil h2 no
+  lo soporta igual.
+- Los días, semanas y meses se arman con `app.reportes.zona` (Buenos Aires), nunca con la zona
+  del sistema: en el contenedor es UTC y un viaje de las 22 h caería en el día siguiente.
+- `incluirPrueba=false` (por defecto) deja afuera lo de las cuentas con `Usuario.esPrueba`, que
+  se tilda desde el panel de Usuarios (`PATCH /api/usuarios/{id}/prueba`).
+- Cada exportación CSV queda registrada en el log (`exportacion CSV: usuarioId=... area=...`).

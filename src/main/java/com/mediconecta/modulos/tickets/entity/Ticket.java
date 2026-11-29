@@ -10,6 +10,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -24,7 +25,7 @@ import com.mediconecta.modulos.viaje.entity.Viaje;
  * hablar con el usuario, o lo resuelve directo. RESUELTO es el estado final en ambos casos.
  */
 @Entity
-@Table(name = "ticket")
+@Table(name = "ticket", indexes = @Index(name = "idx_ticket_fecha_creacion", columnList = "fecha_creacion"))
 public class Ticket {
 
 	@Id
@@ -59,6 +60,10 @@ public class Ticket {
 	@Column(name = "fecha_creacion", nullable = false)
 	private Instant fechaCreacion;
 
+	/** Cuando un admin lo tomo: sin esto no se puede medir el tiempo hasta la primera respuesta. Null en los tickets viejos. */
+	@Column(name = "fecha_toma")
+	private Instant fechaToma;
+
 	@Column(name = "fecha_cierre")
 	private Instant fechaCierre;
 
@@ -85,6 +90,7 @@ public class Ticket {
 	public void tomar(Usuario admin) {
 		this.admin = admin;
 		this.estado = EstadoTicket.EN_CHAT;
+		this.fechaToma = Instant.now();
 	}
 
 	public void resolver() {
@@ -122,6 +128,10 @@ public class Ticket {
 
 	public Instant getFechaCreacion() {
 		return fechaCreacion;
+	}
+
+	public Instant getFechaToma() {
+		return fechaToma;
 	}
 
 	public Instant getFechaCierre() {

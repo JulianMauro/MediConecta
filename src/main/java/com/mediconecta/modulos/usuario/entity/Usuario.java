@@ -9,11 +9,12 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 
 @Entity
-@Table(name = "usuario")
+@Table(name = "usuario", indexes = @Index(name = "idx_usuario_fecha_creacion", columnList = "fecha_creacion"))
 public class Usuario {
 
 	@Id
@@ -56,6 +57,10 @@ public class Usuario {
 	@Column(name = "fecha_creacion", nullable = false)
 	private Instant fechaCreacion;
 
+	/** Cuenta de prueba (datos de la clase, QA): los reportes la excluyen salvo que se pida incluirla. */
+	@Column(name = "es_prueba", nullable = false, columnDefinition = "boolean default false not null")
+	private boolean esPrueba;
+
 	/** Constructor vacio: lo necesita Hibernate para instanciar la entidad. */
 	protected Usuario() {
 	}
@@ -88,6 +93,10 @@ public class Usuario {
 	 */
 	public void reemplazarPasswordHash(String passwordHash) {
 		this.passwordHash = passwordHash;
+	}
+
+	public void marcarPrueba(boolean esPrueba) {
+		this.esPrueba = esPrueba;
 	}
 
 	public void desactivar() {
@@ -128,6 +137,10 @@ public class Usuario {
 
 	public boolean isActivo() {
 		return activo;
+	}
+
+	public boolean isEsPrueba() {
+		return esPrueba;
 	}
 
 	public Instant getFechaCreacion() {

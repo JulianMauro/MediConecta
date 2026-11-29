@@ -16,7 +16,8 @@ public record UsuarioResponse(
 		String telefono,
 		Rol rol,
 		boolean activo,
-		Instant fechaCreacion
+		Instant fechaCreacion,
+		boolean esPrueba
 ) {
 
 	public static UsuarioResponse desde(Usuario usuario) {
@@ -29,6 +30,7 @@ public record UsuarioResponse(
 				usuario.getTelefono(),
 				usuario.getRol(),
 				usuario.isActivo(),
-				usuario.getFechaCreacion());
+				usuario.getFechaCreacion(),
+				usuario.isEsPrueba());
 	}
 }

@@ -8,6 +8,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mediconecta.modulos.usuario.dto.UsuarioPruebaRequest;
 import com.mediconecta.modulos.usuario.dto.UsuarioRequest;
 import com.mediconecta.modulos.usuario.dto.UsuarioResponse;
 import com.mediconecta.modulos.usuario.dto.UsuarioUpdateRequest;
@@ -62,6 +64,13 @@ public class UsuarioController {
 	public ResponseEntity<UsuarioResponse> actualizar(@PathVariable Long id,
 			@Valid @RequestBody UsuarioUpdateRequest request) {
 		return ResponseEntity.ok(usuarioService.actualizar(id, request));
+	}
+
+	@PatchMapping("/{id}/prueba")
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<UsuarioResponse> marcarPrueba(@PathVariable Long id,
+			@Valid @RequestBody UsuarioPruebaRequest request) {
+		return ResponseEntity.ok(usuarioService.marcarPrueba(id, request.esPrueba()));
 	}
 
 	/** Baja logica: el usuario queda inactivo pero no se borra de la base. */

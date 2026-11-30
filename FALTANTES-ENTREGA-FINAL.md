@@ -249,3 +249,74 @@ Ya hay 4 Mayores: **hay que cerrar al menos uno** además del crítico.
 
 **Defensa individual:** cualquier integrante responde sobre cualquier test, defecto o
 herramienta. "No saber explicar algo que figura en la entrega cuenta como no hecho."
+
+---
+
+## 11. Tabla de status
+
+Columna **Peso**: 🔴 bloquea la aprobación · 🟠 necesario para ≥ 4 en su eje · 🟢 suma puntos.
+Columna **Esfuerzo**: S = menos de 30 min · M = 30 min a 2 h · L = más de 2 h.
+Columna **Quién**: Claude = se puede hacer en sesión sin revisión de diseño · Equipo = depende de ustedes · Ambos = Claude lo hace y el equipo lo revisa y lo tiene que poder defender.
+Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho.
+
+| # | Punto | Origen | Peso | Esfuerzo | Quién | Estado |
+|---|---|---|---|---|---|---|
+| 1 | Headers de seguridad en el nginx del front (CSP, `X-Content-Type-Options`, etc.) | D-05 / Eje D | 🟠 | S | Claude | ⬜ |
+| 2 | Timeout de Mercado Pago a 5 s | D-03 / Eje C | 🟠 | S | Claude | ⬜ |
+| 3 | Volumen persistente para ActiveMQ | D-04 / Eje C | 🟠 | S | Claude | ⬜ |
+| 4 | `/api/ping` abierto pero mapeado en `/ping` | D-06 | 🟢 | S | Claude | ⬜ |
+| 5 | `contextLoads` sin depender de PostgreSQL | D-07 / G3 | 🔴 | S | Claude | ⬜ |
+| 6 | 4 warnings de lint del front | D-08 | 🟢 | S | Claude | ⬜ |
+| 7 | `spring.jpa.show-sql=false` en el perfil por defecto | Eje C (carga) | 🟢 | S | Claude | ⬜ |
+| 8 | JaCoCo en el `pom.xml` (reporte + `check` por paquete de negocio) | G3 / Eje B | 🔴 | S | Claude | ⬜ |
+| 9 | PIT en el `pom.xml` (medir mutation score) | Eje B | 🟠 | S | Claude | ⬜ |
+| 10 | OpenAPI publicada (`springdoc-openapi`) | Eje B (contrato) | 🟢 | S | Claude | ⬜ |
+| 11 | Config de gitleaks + escaneo del historial | G6 | 🔴 | S | Claude | ⬜ |
+| 12 | README con el único comando de build | G1 | 🔴 | S | Claude | ⬜ |
+| 13 | Pipeline de CI (GitHub Actions): tests, JaCoCo, build y lint del front, gitleaks | G3 | 🔴 | M | Claude | ⬜ |
+| 14 | Análisis estático en el CI (SonarCloud) | G3 / Eje B | 🔴 | S | Equipo (cuenta + token) | ⬜ |
+| 15 | Problem Details (RFC 9457) en toda la API + front leyendo `detail` | D-02 / Eje C | 🔴 | M | Ambos | ⬜ |
+| 16 | Outbox: no perder mensajes con el broker caído | D-01 / G9 | 🔴 | M | Ambos | ⬜ |
+| 17 | DLQ con reintentos y reproceso | Eje C | 🟠 | M | Ambos | ⬜ |
+| 18 | Consumidores idempotentes | Eje C | 🟠 | M | Ambos | ⬜ |
+| 19 | Tópico `viaje.eventos` con 2 suscriptores | Consigna §6 / D-09 | 🔴 | M | Ambos | ⬜ |
+| 20 | SOAP con WSDL + mock en el compose + Faults + XXE | Consigna §6 / G1 / Eje C | 🔴 | L | Ambos | ⬜ |
+| 21 | Gateway de IA y su funcionalidad | Checkpoint / Eje E | 🔴 | L | Ambos (+ API key del equipo) | ⬜ |
+| 22 | Validar emisor del JWT + tests de vencido y firma alterada | Eje D | 🟠 | S | Claude | ⬜ |
+| 23 | Test parametrizado de transiciones inválidas → 409 | Eje B | 🟠 | M | Ambos | ⬜ |
+| 24 | Subir cobertura a 80 % líneas / 70 % ramas | Eje B | 🟠 | L | Ambos | ⬜ |
+| 25 | Mutation score ≥ 60 % | Eje B | 🟠 | L | Ambos | ⬜ |
+| 26 | Tests de resiliencia (broker caído, duplicado, DLQ, timeout) | Eje C | 🟠 | M | Ambos | ⬜ |
+| 27 | 5 escenarios E2E (Playwright) en el CI | Eje A | 🟠 | M | Ambos | ⬜ |
+| 28 | Tests de la funcionalidad de IA | Eje E | 🟠 | M | Ambos | ⬜ |
+| 29 | Prueba de carga k6 (50 usuarios, 5 min, p95 < 500 ms) | Eje C | 🟠 | M | Claude | ⬜ |
+| 30 | Escaneo ZAP (0 High) | Eje D | 🟠 | M | Claude | ⬜ |
+| 31 | Escaneo de dependencias (Dependency-Check / Trivy) | Eje D | 🟠 | S | Claude | ⬜ |
+| 32 | Re-correr pruebas de seguridad con endpoints nuevos | Eje D | 🟠 | M | Claude | ⬜ |
+| 33 | `Idempotency-Key` en POST críticos | Eje C | 🟢 | M | Ambos | ⬜ |
+| 34 | `ETag` / `If-Match` → 412 | Eje C | 🟢 | M | Ambos | ⬜ |
+| 35 | Colección Postman + Newman en el CI | Eje B | 🟢 | L | Ambos | ⬜ |
+| 36 | Testcontainers (PostgreSQL + ActiveMQ) | Eje B | 🟢 | M | Ambos | ⬜ |
+| 37 | Pruebas de contrato (Schemathesis / WSDL) | Eje B | 🟢 | M | Claude | ⬜ |
+| 38 | Lighthouse ≥ 90 + responsive 360/768/1280 | Eje A | 🟢 | M | Ambos | ⬜ |
+| 39 | Correr la suite 3 veces (sin flaky) | Eje B | 🟢 | S | Claude | ⬜ |
+| 40 | Historias de usuario en Gherkin con MoSCoW | Eje A | 🟠 | L | Ambos | ⬜ |
+| 41 | Plan y estrategia de pruebas | G4 | 🔴 | M | Ambos | ⬜ |
+| 42 | Matriz de trazabilidad | G4 | 🔴 | M | Ambos | ⬜ |
+| 43 | Especificación de casos (≥ 40 % negativos/borde) | Eje A | 🟠 | M | Ambos | ⬜ |
+| 44 | Informe de ejecución | G4 | 🔴 | M | Ambos | ⬜ |
+| 45 | Registro de defectos | G4 / G9 | 🔴 | S | Ambos | ⬜ |
+| 46 | Informe de seguridad | Eje D | 🟠 | M | Ambos | ⬜ |
+| 47 | Declaración y plan de uso de IA | G8 / Eje E | 🔴 | M | Equipo | ⬜ |
+| 48 | Lecciones aprendidas | Entregable 8 | 🟢 | S | Ambos | ⬜ |
+| 49 | Justificación stateful / stateless | Consigna §6 | 🔴 | S | Ambos | ⬜ |
+| 50 | Manual de usuario actualizado | Eje A | 🟠 | M | Ambos | ⬜ |
+| 51 | Documentación final (10–15 páginas) | Consigna | 🟢 | L | Ambos | ⬜ |
+| 52 | QA designado y Jira al día | G5 | 🔴 | M | Equipo | ⬜ |
+| 53 | Merge `panel-admin-completo` → `main` | G2 | 🔴 | S | Equipo | ⬜ |
+| 54 | Build desde clon limpio en otra PC (≤ 15 min) | G1 | 🔴 | S | Equipo | ⬜ |
+| 55 | Commits de todos los integrantes | Consigna §6 | 🟠 | — | Equipo | ⬜ |
+| 56 | Tag de release en `main` antes de las 13:30 | G2 | 🔴 | S | Equipo | ⬜ |
+| 57 | PDF del QA subido a Teams | G4 | 🔴 | S | Equipo | ⬜ |
+| 58 | Ensayo de la demo | G7 | 🔴 | M | Equipo | ⬜ |
+| 59 | Confirmar fecha y nombre del tag por Teams | — | 🔴 | S | Equipo | ⬜ |

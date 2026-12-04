@@ -3,7 +3,7 @@
 Los números son los de la tabla de status de [FALTANTES-ENTREGA-FINAL.md](FALTANTES-ENTREGA-FINAL.md).
 
 - **Parte A — Integración** (branch `final-integracion`): construye lo que le falta al sistema.
-- **Parte B — Calidad** (branch `final-calidad`): prueba y mide el sistema, y arma los documentos del QA.
+- **Parte B — Calidad** (branch `final-calidad`): prueba y mide el sistema, y arma los documentos del QA. Instrucciones paso a paso: [PARTE-B.md](PARTE-B.md).
 
 Los dos branches salen de `panel-admin-completo`. Ninguna parte necesita que la otra termine para avanzar.
 

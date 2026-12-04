@@ -81,6 +81,10 @@ services:
       - "127.0.0.1:61616:61616"
       # Consola web de colas/topicos.
       - "127.0.0.1:8161:8161"
+    volumes:
+      # KahaDB (el almacen de mensajes persistentes del broker). Sin este volumen, un
+      # "docker compose down" borra los mensajes que todavia no se consumieron.
+      - activemq_data:/opt/apache-activemq/data
     networks:
       - mediconecta-network
     healthcheck:
@@ -171,6 +175,7 @@ services:
 volumes:
   postgres_data:
   pgadmin_data:
+  activemq_data:
 
 networks:
   mediconecta-network:

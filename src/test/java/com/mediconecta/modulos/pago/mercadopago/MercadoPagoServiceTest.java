@@ -19,11 +19,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.mediconecta.modulos.membresia.entity.Membresia;
 import com.mediconecta.modulos.pago.dto.CheckoutResponse;
 import com.mediconecta.modulos.pago.entity.ConceptoPago;
+import com.mediconecta.modulos.pago.entity.EstadoPago;
 import com.mediconecta.modulos.pago.entity.Pago;
 import com.mediconecta.modulos.pago.mercadopago.MercadoPagoCliente.PagoMercadoPago;
 import com.mediconecta.modulos.pago.mercadopago.MercadoPagoCliente.Preferencia;
@@ -78,6 +81,38 @@ class MercadoPagoServiceTest {
 		assertThat(pref.get("notification_url")).isEqualTo("https://tunel.ejemplo/api/pagos/webhook/mercadopago");
 		assertThat(checkout.urlCheckout()).isEqualTo("https://mp/checkout");
 		assertThat(pago.getPreferenciaId()).isEqualTo("pref-1");
+	}
+
+	@Test
+	void siMercadoPagoNoRespondeElCheckoutDa503YElPagoSigueIntacto() {
+		when(cliente.habilitado()).thenReturn(true);
+		when(pagoService.buscarConPermiso(usuario, 3L)).thenReturn(pago);
+		when(cliente.crearPreferencia(any())).thenThrow(new ResourceAccessException("Read timed out"));
+
+		assertThatThrownBy(() -> service.iniciarCheckout(usuario, 3L, null))
+				.isInstanceOfSatisfying(ResponseStatusException.class, e -> {
+					assertThat(e.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+					assertThat(e.getReason()).isEqualTo(MercadoPagoService.MP_NO_RESPONDE);
+				});
+		assertThat(pago.getEstado()).isEqualTo(EstadoPago.PENDIENTE);
+		assertThat(pago.getPreferenciaId()).isNull();
+	}
+
+	@Test
+	void siMercadoPagoNoRespondeAlSincronizarSeDevuelveElEstadoConocido() {
+		when(cliente.habilitado()).thenReturn(true);
+		when(pagoService.buscarConPermiso(usuario, 3L)).thenReturn(pago);
+		when(cliente.buscarPagos(pago.getReferenciaExterna())).thenThrow(new ResourceAccessException("Read timed out"));
+
+		var respuesta = service.sincronizar(usuario, 3L);
+
+		assertThat(respuesta.estadoMercadoPago()).isNull();
+		verify(pagoService, never()).confirmarPorPasarela(anyLong(), any());
+	}
+
+	@Test
+	void elTimeoutDelClienteEsDeCincoSegundos() {
+		assertThat(MercadoPagoCliente.TIMEOUT).hasSeconds(5);
 	}
 
 	@Test

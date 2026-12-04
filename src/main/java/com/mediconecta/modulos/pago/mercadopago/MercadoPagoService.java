@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.mediconecta.modulos.pago.dto.CheckoutResponse;
@@ -47,6 +48,10 @@ import com.mediconecta.modulos.usuario.entity.Usuario;
 public class MercadoPagoService {
 
 	private static final Logger log = LoggerFactory.getLogger(MercadoPagoService.class);
+
+	/** Mensaje al usuario cuando MP no contesta en el tiempo maximo (ver MercadoPagoCliente.TIMEOUT). */
+	static final String MP_NO_RESPONDE =
+			"Mercado Pago no respondio a tiempo. Tu pago sigue pendiente: proba de nuevo en unos minutos.";
 	private static final String MONEDA = "ARS";
 
 	private final MercadoPagoCliente cliente;
@@ -114,7 +119,14 @@ public class MercadoPagoService {
 			preferencia.put("notification_url", notificationUrl);
 		}
 
-		Preferencia creada = cliente.crearPreferencia(preferencia);
+		Preferencia creada;
+		try {
+			creada = cliente.crearPreferencia(preferencia);
+		} catch (ResourceAccessException e) {
+			// Timeout o red caida: el pago no se toca (sigue PENDIENTE) y se puede reintentar.
+			log.warn("Mercado Pago no respondio al crear el checkout del pago {}: {}", pago.getId(), e.getMessage());
+			throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, MP_NO_RESPONDE);
+		}
 		pago.asociarPreferencia(creada.id());
 		return new CheckoutResponse(pago.getId(), creada.id(), creada.urlCheckout());
 	}
@@ -143,7 +155,15 @@ public class MercadoPagoService {
 			return new SincronizacionPagoResponse(pagoService.obtener(usuario, pagoId), null, null);
 		}
 
-		List<PagoMercadoPago> intentos = cliente.buscarPagos(referencia);
+		List<PagoMercadoPago> intentos;
+		try {
+			intentos = cliente.buscarPagos(referencia);
+		} catch (ResourceAccessException e) {
+			// Fallback: se devuelve el estado que ya conocemos. La confirmacion igual puede
+			// entrar despues por el webhook o por otro "sincronizar".
+			log.warn("Mercado Pago no respondio al sincronizar el pago {}: {}", pagoId, e.getMessage());
+			return new SincronizacionPagoResponse(pagoService.obtener(usuario, pagoId), null, null);
+		}
 		Optional<PagoMercadoPago> aprobado = intentos.stream().filter(PagoMercadoPago::aprobado).findFirst();
 		aprobado.ifPresent(this::aplicar);
 

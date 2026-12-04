@@ -33,6 +33,9 @@ public class MercadoPagoCliente {
 	private static final ParameterizedTypeReference<Map<String, Object>> JSON = new ParameterizedTypeReference<>() {
 	};
 
+	/** Conexion y lectura: pasado este tiempo la llamada se corta, sin hilos colgados. */
+	static final Duration TIMEOUT = Duration.ofSeconds(5);
+
 	private final boolean habilitado;
 	private final RestClient restClient;
 
@@ -40,9 +43,12 @@ public class MercadoPagoCliente {
 			@Value("${app.mercadopago.api-url:https://api.mercadopago.com}") String apiUrl) {
 		this.habilitado = accessToken != null && !accessToken.isBlank();
 
+		// Tope de 5 s por llamada (criterio de la catedra para externos que no responden).
+		// Si MP no contesta a tiempo, RestClient tira ResourceAccessException y
+		// MercadoPagoService lo traduce en un 503 con el pago intacto (sigue PENDIENTE).
 		SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-		requestFactory.setConnectTimeout(Duration.ofSeconds(5));
-		requestFactory.setReadTimeout(Duration.ofSeconds(15));
+		requestFactory.setConnectTimeout(TIMEOUT);
+		requestFactory.setReadTimeout(TIMEOUT);
 
 		this.restClient = RestClient.builder()
 				.baseUrl(apiUrl)

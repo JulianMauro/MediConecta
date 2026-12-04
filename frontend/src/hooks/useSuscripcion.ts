@@ -15,6 +15,9 @@ export function useSuscripcion() {
 	const [suscripciones, setSuscripciones] = useState<SuscripcionResponse[]>([]);
 	const [pagoPendiente, setPagoPendiente] = useState<PagoResponse | null>(null);
 	const [cargando, setCargando] = useState(true);
+	// Momento contra el que se mira si un plan sigue vigente. Se fija al traer las
+	// suscripciones (no en cada render: Date.now() durante el render no es puro).
+	const [ahora, setAhora] = useState(() => Date.now());
 	const [mensaje, setMensaje] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [contratando, setContratando] = useState<number | null>(null);
@@ -31,6 +34,7 @@ export function useSuscripcion() {
 			.then(([lista, propias, pagos]) => {
 				setMembresias(lista.filter((m) => m.activa));
 				setSuscripciones(propias);
+				setAhora(Date.now());
 				setPagoPendiente(pagos.find((p) => p.concepto === 'MEMBRESIA' && p.estado === 'PENDIENTE') ?? null);
 			})
 			.finally(() => setCargando(false));
@@ -40,7 +44,6 @@ export function useSuscripcion() {
 		recargar();
 	}, [recargar]);
 
-	const ahora = Date.now();
 	const planVigente =
 		suscripciones.find((s) => s.estado === 'ACTIVA' && (!s.fechaFin || new Date(s.fechaFin).getTime() > ahora)) ?? null;
 

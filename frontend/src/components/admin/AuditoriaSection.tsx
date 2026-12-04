@@ -1,23 +1,11 @@
 import { useState } from 'react';
-import { adminConsultaApi, type RegistroAuditoria } from '../../api/adminConsulta';
+import { adminConsultaApi } from '../../api/adminConsulta';
+import { columnasAuditoria } from './columnasAuditoria';
 import { Field } from '../ui/Field';
-import { Estado, Tabla, exportarCsv, fechaHora, useCarga, type Columna } from './comun';
+import { Estado, Tabla, exportarCsv, useCarga } from './comun';
 import { Paginador } from './PagosAdminSection';
 
 const ENTIDADES = ['USUARIO', 'BICICLETA', 'VIAJE', 'PAGO', 'STRIKE', 'PLAN', 'CUPON', 'ALMACEN', 'ANCLAJE', 'ESTACION', 'WEBHOOK', 'SUSCRIPCION'];
-
-export const columnasAuditoria: Columna<RegistroAuditoria>[] = [
-	{ titulo: 'Cuándo', celda: (r) => fechaHora(r.fecha), csv: (r) => r.fecha },
-	{ titulo: 'Quién', celda: (r) => r.adminEmail ?? '—', csv: (r) => r.adminEmail },
-	{ titulo: 'Acción', celda: (r) => <span className="pill">{r.accion.replace(/_/g, ' ')}</span>, csv: (r) => r.accion },
-	{
-		titulo: 'Sobre',
-		celda: (r) => (r.entidadId ? `${r.entidad} #${r.entidadId}` : r.entidad),
-		csv: (r) => `${r.entidad} ${r.entidadId ?? ''}`,
-	},
-	{ titulo: 'Qué pasó', celda: (r) => r.detalle, csv: (r) => r.detalle },
-	{ titulo: 'Motivo', celda: (r) => r.motivo ?? '—', csv: (r) => r.motivo },
-];
 
 /** Registro de auditoría: quién hizo qué desde el panel, sobre qué, cuándo y por qué. */
 export function AuditoriaSection() {

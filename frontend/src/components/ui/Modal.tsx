@@ -38,7 +38,9 @@ export function Modal({ title, description, onClose, children, footer, ancho = f
 	// Si el efecto dependiera de el, se desmontaria y remontaria todo el tiempo: se perderia
 	// la referencia al disparador y el foco saltaria fuera del modal mientras se escribe.
 	const onCloseRef = useRef(onClose);
-	onCloseRef.current = onClose;
+	useEffect(() => {
+		onCloseRef.current = onClose;
+	}, [onClose]);
 
 	useEffect(() => {
 		const caja = cajaRef.current;

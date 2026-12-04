@@ -38,7 +38,11 @@ export function MapaEstaciones({ estaciones, seleccionadaId, onSeleccionar }: Pr
 	const pines = useRef<Map<number, google.maps.Marker>>(new Map());
 	// La seleccion se lee desde un ref para que cambiarla no vuelva a encuadrar todo el mapa.
 	const seleccionadaRef = useRef(seleccionadaId);
-	seleccionadaRef.current = seleccionadaId;
+	// Se actualiza en un efecto y no durante el render (React no garantiza que un render
+	// llegue a la pantalla). Va antes que los demas efectos: corren en orden de declaracion.
+	useEffect(() => {
+		seleccionadaRef.current = seleccionadaId;
+	}, [seleccionadaId]);
 
 	// 1. Crear el mapa.
 	useEffect(() => {

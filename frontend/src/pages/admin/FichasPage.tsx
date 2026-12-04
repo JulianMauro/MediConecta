@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Field } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
 import { tieneRol, nombreRol } from '../../lib/roles';
-import { columnasAuditoria } from '../../components/admin/AuditoriaSection';
+import { columnasAuditoria } from '../../components/admin/columnasAuditoria';
 import { Estado, Tabla, fechaHora, mensajeDe, pesos, useCarga, type Columna } from '../../components/admin/comun';
 import type { Rol } from '../../types/dto';
 

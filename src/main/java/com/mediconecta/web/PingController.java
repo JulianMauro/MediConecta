@@ -6,10 +6,11 @@ import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Chequeo publico de vida de la API (permitido sin token en SecurityConfig: /api/ping). */
 @RestController
 public class PingController {
 
-	@GetMapping("/ping")
+	@GetMapping("/api/ping")
 	public Map<String, Object> ping() {
 		return Map.of("status", "ok", "timestamp", Instant.now().toString());
 	}

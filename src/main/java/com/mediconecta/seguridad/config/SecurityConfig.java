@@ -90,6 +90,9 @@ public class SecurityConfig {
 									"/api/auth/register",
 									"/api/auth/refresh",
 									"/api/ping",
+									// Contrato OpenAPI (springdoc): solo la forma de la API, sin datos.
+									"/api/docs",
+									"/api/docs/**",
 									"/actuator/health")
 							.permitAll()
 							// Lo llama Mercado Pago, que no tiene JWT. Se autentica por la firma

@@ -254,6 +254,8 @@ herramienta. "No saber explicar algo que figura en la entrega cuenta como no hec
 
 ## 11. Tabla de status
 
+Quién hace cada punto: ver [REPARTO.md](REPARTO.md).
+
 Columna **Peso**: 🔴 bloquea la aprobación · 🟠 necesario para ≥ 4 en su eje · 🟢 suma puntos.
 Columna **Esfuerzo**: S = menos de 30 min · M = 30 min a 2 h · L = más de 2 h.
 Columna **Quién**: Claude = se puede hacer en sesión sin revisión de diseño · Equipo = depende de ustedes · Ambos = Claude lo hace y el equipo lo revisa y lo tiene que poder defender.
@@ -261,16 +263,16 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho.
 
 | # | Punto | Origen | Peso | Esfuerzo | Quién | Estado |
 |---|---|---|---|---|---|---|
-| 1 | Headers de seguridad en el nginx del front (CSP, `X-Content-Type-Options`, etc.) | D-05 / Eje D | 🟠 | S | Claude | ⬜ |
-| 2 | Timeout de Mercado Pago a 5 s | D-03 / Eje C | 🟠 | S | Claude | ⬜ |
-| 3 | Volumen persistente para ActiveMQ | D-04 / Eje C | 🟠 | S | Claude | ⬜ |
-| 4 | `/api/ping` abierto pero mapeado en `/ping` | D-06 | 🟢 | S | Claude | ⬜ |
-| 5 | `contextLoads` sin depender de PostgreSQL | D-07 / G3 | 🔴 | S | Claude | ⬜ |
-| 6 | 4 warnings de lint del front | D-08 | 🟢 | S | Claude | ⬜ |
-| 7 | `spring.jpa.show-sql=false` en el perfil por defecto | Eje C (carga) | 🟢 | S | Claude | ⬜ |
-| 8 | JaCoCo en el `pom.xml` (reporte + `check` por paquete de negocio) | G3 / Eje B | 🔴 | S | Claude | ⬜ |
-| 9 | PIT en el `pom.xml` (medir mutation score) | Eje B | 🟠 | S | Claude | ⬜ |
-| 10 | OpenAPI publicada (`springdoc-openapi`) | Eje B (contrato) | 🟢 | S | Claude | ⬜ |
+| 1 | Headers de seguridad en el nginx del front (CSP, `X-Content-Type-Options`, etc.) — hecho; falta verlo en el contenedor | D-05 / Eje D | 🟠 | S | Claude | 🟨 |
+| 2 | Timeout de Mercado Pago a 5 s | D-03 / Eje C | 🟠 | S | Claude | ✅ |
+| 3 | Volumen persistente para ActiveMQ — hecho; falta probarlo con Docker | D-04 / Eje C | 🟠 | S | Claude | 🟨 |
+| 4 | `/api/ping` abierto pero mapeado en `/ping` | D-06 | 🟢 | S | Claude | ✅ |
+| 5 | `contextLoads` sin depender de PostgreSQL | D-07 / G3 | 🔴 | S | Claude | ✅ |
+| 6 | 4 warnings de lint del front — eran 15 en total: 4 resueltos, quedan 11 | D-08 | 🟢 | S | Claude | 🟨 |
+| 7 | `spring.jpa.show-sql=false` en el perfil por defecto | Eje C (carga) | 🟢 | S | Claude | ✅ |
+| 8 | JaCoCo en el `pom.xml` (reporte + `check` por paquete de negocio) | G3 / Eje B | 🔴 | S | Claude | ✅ |
+| 9 | PIT en el `pom.xml` (medir mutation score) | Eje B | 🟠 | S | Claude | ✅ |
+| 10 | OpenAPI publicada (`springdoc-openapi`) | Eje B (contrato) | 🟢 | S | Claude | ✅ |
 | 11 | Config de gitleaks + escaneo del historial | G6 | 🔴 | S | Claude | ⬜ |
 | 12 | README con el único comando de build | G1 | 🔴 | S | Claude | ⬜ |
 | 13 | Pipeline de CI (GitHub Actions): tests, JaCoCo, build y lint del front, gitleaks | G3 | 🔴 | M | Claude | ⬜ |

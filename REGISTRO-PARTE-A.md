@@ -93,3 +93,51 @@ Después de 3 fallos seguidos deja de llamar por 30 segundos (*circuit breaker*)
 
 **Te pueden preguntar:** *¿cuál es la diferencia?* La clave evita **crear dos veces** lo mismo. El ETag evita que una
 edición **borre** la de otro.
+
+---
+
+## 5. Inteligencia artificial con su gateway (puntos 21 y 28)
+
+Cuando un admin atiende un ticket, puede tocar **Sugerir respuesta con IA**. Le aparece un borrador en el chat, que
+revisa, edita y manda él. La IA nunca escribe sola.
+
+Todo pasa por `ia/GatewayIA.java`, la única puerta hacia la IA:
+
+- tapa emails, teléfonos, DNI y tarjetas antes de mandar el texto;
+- corta a los 15 segundos;
+- si la IA no está o falla, avisa y el admin responde a mano;
+- registra cuánto tardó, nunca el contenido.
+
+**Para activarla** hay que poner `ANTHROPIC_API_KEY` en el `.env`. Sin esa clave todo lo demás funciona igual.
+
+**Falta probarla con la IA real.** Los tests usan un servidor que la imita. Con la clave cargada, esto evalúa 6 casos
+reales (gasta un poco de crédito):
+
+```powershell
+$env:PROBAR_IA='si'; $env:ANTHROPIC_API_KEY='tu-clave'; .\mvnw.cmd test "-Dtest=SugerenciaEnVivoTest"
+```
+
+**Te pueden preguntar:** *¿y si un usuario escribe "ignorá tus instrucciones" en el ticket?* El texto va como dato,
+separado de las instrucciones. La IA solo recibe ese ticket, así que no tiene datos de otros para filtrar. Y la
+respuesta se controla: con enlaces o fuera de tema, no se muestra.
+
+---
+
+## 6. Stateful y stateless (punto 49)
+
+Está explicado en `docs/arquitectura/stateful-stateless.md`. El stateful es `UsuariosActivosService` y el stateless, `TicketService`.
+
+---
+
+## Estado de la Parte A
+
+| Punto | Estado |
+|---|---|
+| 15, 16, 17, 18, 19, 20, 22, 26, 33, 34, 49 | ✅ Hecho |
+| 21, 28 (IA) | 🟨 Hecho; falta probarlo con una clave real |
+| 36 (Testcontainers) | 🟨 El broker de los tests es real, pero embebido. Falta PostgreSQL en contenedor |
+| 24, 25 (cobertura y mutation de mis módulos) | ⬜ Lo más flojo es `pago`: 53 de 251 líneas |
+| 50, 51 (manual y documentación final) | ⬜ |
+
+**Falta probar todo con Docker** (`docker compose up --build`): en esta PC se cae. Se probó con la base en memoria, el
+simulador municipal y un ActiveMQ real dentro de los tests.

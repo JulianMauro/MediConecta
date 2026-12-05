@@ -77,13 +77,17 @@ En **Mi cuenta → Ajustes** está el botón **Cerrar sesión** y las opciones d
 Pasos:
 
 1. Entrá a **Planes** y compará la tabla (en el celular, los planes aparecen uno debajo del otro).
-2. Tocá **Contratar _nombre del plan_**. Se genera un **pago pendiente**.
-3. Pagalo (ver [Pagar](#4-pagar)). Apenas se acredita, el plan queda **vigente**.
+2. Si tenés un cupón, escribilo en **¿Tenés un cupón de descuento?**. El precio final lo ves en el pago.
+3. Tocá **Contratar _nombre del plan_**. Se genera un **pago pendiente**. Si el cupón cubre todo el
+   precio, no hay nada que pagar y el plan arranca en el momento.
+4. Pagalo (ver [Pagar](#4-pagar)). Apenas se acredita, el plan queda **vigente**.
 
 Para tener en cuenta:
 
 - Si ya tenés un plan vigente, no podés contratar otro: primero cancelá el actual desde
   **Mi cuenta → Suscripción**.
+- Cada cupón se puede usar una sola vez por persona.
+- Unos días antes del vencimiento te llega un aviso en **Mi cuenta → Notificaciones**.
 - Si tenés un pago de plan sin pagar, el botón de ese plan pasa a decir **Pagar _plan_** y
   los demás quedan deshabilitados hasta que lo pagues o lo rechaces.
 
@@ -114,10 +118,13 @@ Cada pago pendiente tiene dos botones: pagar o **Rechazar**.
 > aprobó y no se acreditó, abrí un ticket de categoría **Cobro o pago** con el número de
 > operación (ver [Ayuda y tickets](#9-ayuda-y-tickets)).
 
+> Si Mercado Pago no responde, la app te avisa a los pocos segundos. Tu pago **sigue pendiente**:
+> probá de nuevo en unos minutos.
+
 ### Modo simulado
 
-Si la app no está conectada a Mercado Pago (ambiente de prueba), el botón dice **Pagar** y
-el pago se confirma en el momento.
+Si la app no está conectada a Mercado Pago (ambiente de prueba), andá a **Mi cuenta → Pagos** y tocá
+**Pagar**: el pago se confirma en el momento. Al contratar desde **Planes**, la app solo genera el pago.
 
 ### Rechazar un pago
 
@@ -192,7 +199,7 @@ En el celular, arriba hay atajos a cada sección.
 | **Suscripción** | Tu plan vigente y su vencimiento, el historial de planes y el botón **Cancelar** del plan activo. |
 | **Pagos** | Todos tus pagos, con **Pagar** / **Rechazar** en los pendientes. |
 | **Strikes** | Tus penalizaciones y su estado. |
-| **Notificaciones** | Avisos del sistema (tiempo extra, bloqueo, acciones de soporte). Tocá **Marcar leída**. Arriba hay un resumen de cuántos strikes te quedan antes del bloqueo. |
+| **Notificaciones** | Avisos del sistema (fin de un viaje, tiempo extra, bloqueo, plan por vencer, acciones de soporte). Tocá **Marcar leída**. Arriba hay un resumen de cuántos strikes te quedan antes del bloqueo. |
 | **Historial de viajes** | Inicio, duración y si excediste el tiempo. |
 | **Ajustes** | Apariencia y **Cerrar sesión**. |
 
@@ -241,23 +248,33 @@ confirmar un pago, desbloquear) te llega como mensaje en el chat y como notifica
 
 # Parte 2 — Administradores
 
-Las cuentas de administrador las crea otro administrador desde el panel (o el sistema al
-instalarse). Un administrador ve, además de todo lo anterior, el botón **Admin** en la barra
-superior y una versión distinta de **Tickets**.
+Las cuentas del equipo las crea un administrador desde el panel. Quien tiene una entra directo al
+panel al ingresar, y después puede volver con el botón **Admin** de la barra superior.
 
 ## 10. Panel de administración
 
-El panel (**Admin**) está ordenado por grupos:
+El menú muestra solo lo que tu rol puede usar:
 
-| Grupo | Sección | Para qué |
-|---|---|---|
-| Infraestructura | **Estaciones** | Altas, anclajes y bajas |
-| | **Almacenes** | Depósitos de la flota |
-| Flota | **Bicicletas** | Estado y ubicación |
-| | **Movimientos** | Traslados en lote |
-| | **Generar QR** | Stickers para las bicis |
-| Comercial | **Membresías** | Planes que se ofrecen |
-| Cuentas | **Usuarios** | Altas de clientes y admins |
+| Grupo | Sección | Para qué | Quién la ve |
+|---|---|---|---|
+| Información | **Inicio** | Cómo está el sistema ahora y qué requiere atención | Todo el equipo |
+| | **Reportes** | Operación, ventas, soporte, flota y usuarios | Todo el equipo |
+| | **Datos** | Todos los viajes, suscripciones y pagos | Todo el equipo |
+| | **Auditoría** | Quién hizo qué | Todo el equipo |
+| | **Sistema** | Si la app y sus servicios funcionan | Todo el equipo |
+| Infraestructura | **Estaciones** | Altas, anclajes y habilitación municipal | Admin |
+| | **Almacenes** | Depósitos de la flota | Admin |
+| Flota | **Bicicletas** | Estado y ubicación | Admin |
+| | **Operación** | Equilibrar estaciones, taller e inconsistencias | Operador, Admin |
+| | **Movimientos** | Traslados en lote | Operador, Admin |
+| | **Generar QR** | Stickers para las bicis | Admin |
+| Comercial | **Membresías** | Planes que se ofrecen | Finanzas, Admin |
+| | **Cupones** | Códigos de descuento | Finanzas, Admin |
+| | **Pagos** | Cobros, reembolsos y conciliación | Finanzas, Admin |
+| Cuentas | **Usuarios** | Altas de clientes y del equipo | Admin |
+
+Arriba de cada pantalla hay un **buscador**: escribí al menos 2 letras de un nombre, email, DNI, código de
+bici o número de pago o viaje. Desde el resultado se abre la ficha del cliente o de la bici, con todo su historial.
 
 ### Orden recomendado para poner en marcha la red
 
@@ -276,12 +293,16 @@ El panel (**Admin**) está ordenado por grupos:
 - **Recalcular desde la dirección:** reintenta ubicarla en el mapa si no tiene coordenadas.
 - **Agregar anclaje:** un número que no se repita dentro de la estación.
 - Cada anclaje tiene **Fuera de servicio** / **Habilitar**.
-- Dar de baja una estación la desactiva; su historial se conserva.
+- **Verificar con el municipio:** consulta si el lugar está habilitado y guarda el expediente con su
+  vencimiento. Si el municipio lo rechaza, muestra el motivo. Si no responde, la estación sigue
+  funcionando y podés probar más tarde. Al cambiar la dirección hay que verificarla de nuevo.
+- Si al guardar aparece *"otra persona modifico esta estacion"*, actualizá la página y repetí el cambio: así
+  no pisás lo que hizo otro.
 
 ### Almacenes
 
 **Nuevo almacén:** nombre, dirección y capacidad. Ahí entran las bicis nuevas y las que se
-retiran para reparar. Los almacenes no se eliminan.
+retiran para reparar. **Editar** cambia sus datos y **Borrar** lo elimina, solo si está vacío y sin historial.
 
 ### Bicicletas
 
@@ -290,6 +311,8 @@ retiran para reparar. Los almacenes no se eliminan.
 - La tabla muestra el estado (*Disponible*, *En viaje*, *En reparación*, *Desactivada*) y la
   ubicación (anclaje o almacén).
 - El estado se puede cambiar solo cuando la bici está en un almacén.
+- **Cambiar código** renombra la bici: después hay que imprimir su QR de nuevo.
+- **Borrar** solo funciona si la bici nunca hizo viajes ni movimientos.
 
 ### Movimientos (mover bicis en lote)
 
@@ -302,6 +325,22 @@ retiran para reparar. Los almacenes no se eliminan.
 Al llegar a una estación cada bici ocupa un anclaje libre y queda *Disponible*; al llegar a
 un almacén queda *Desactivada*.
 
+### Operación
+
+| Pestaña | Para qué |
+|---|---|
+| **Rebalanceo** | Muestra qué estaciones están muy llenas o vacías y sugiere traslados. El botón de cada sugerencia lo aplica. |
+| **Almacenes** | Qué bicis hay en cada almacén y hace cuánto están ahí. |
+| **Inconsistencias** | Datos que no cuadran (por ejemplo, una bici sin ubicación), con la acción para corregirlos. |
+| **Taller** | Las reparaciones. |
+
+Para reparar una bici, en **Taller**:
+
+1. Tocá **+ Abrir orden**, elegí la bici, el tipo (*Correctivo* si algo falló, *Preventivo* si es service) y el motivo.
+   Si está en una estación, elegí a qué almacén llevarla. La bici queda *En reparación*.
+2. Cuando esté lista, cerrá la orden contando qué se hizo. La bici queda *Desactivada* en el almacén.
+3. Volvé a ponerla en la calle desde **Movimientos**.
+
 ### Generar QR
 
 - Elegí una bici de la lista (evita errores de tipeo) o escribí un **Código manual** para una
@@ -312,18 +351,56 @@ un almacén queda *Desactivada*.
 ### Membresías
 
 **Nueva membresía:** nombre, duración (Individual 1 día / Semanal 7 / Mensual 30), minutos por
-viaje, viajes por día, espera entre viajes (0 = sin espera), precio y $/min extra.
-**Desactivar** deja de ofrecer el plan; quienes ya lo tienen lo conservan.
+viaje, viajes por día, espera entre viajes (0 = sin espera), precio y $/min extra. Podés sumar un texto
+de **Beneficios** y marcarlo como **promoción** con fecha de fin.
+
+- **Editar** cambia el plan y **Precios** muestra cómo fue cambiando su precio.
+- **Desactivar** deja de ofrecerlo; quienes ya lo tienen lo conservan. **Reactivar** lo vuelve a ofrecer.
+
+### Cupones
+
+1. Tocá **+ Nuevo cupón** y escribí el **Código** que va a usar el cliente.
+2. Elegí **Porcentaje** o **Monto fijo** y el valor.
+3. Opcional: limitarlo a un plan, a unas fechas o a una cantidad de usos.
+4. Tocá **Guardar**.
+
+### Pagos
+
+- **Pagos:** todos los cobros, con filtros.
+  - **Reembolsar** devuelve un pago cobrado y pide un motivo. Si era de un plan, el plan se cancela. Si se pagó con
+    Mercado Pago, la devolución se hace ahí; si se confirmó a mano, la plata se devuelve por fuera.
+  - **Reintentar** le pregunta a Mercado Pago si un pago pendiente ya se cobró.
+- **Conciliación:** compara lo registrado con Mercado Pago y muestra solo las diferencias.
+- **Webhooks:** los avisos que mandó Mercado Pago. **Reprocesar** repite uno que falló.
 
 ### Usuarios
 
 - **Nuevo usuario:** nombre, apellido, email, teléfono, rol y contraseña.
-  - **Cliente:** mínimo 8 caracteres.
-  - **Admin:** mínimo 12 caracteres, con letras y números. Es el único lugar donde se crea un admin.
+  - La contraseña de un **Cliente** tiene mínimo 8 caracteres. La del equipo, 12, con letras y números.
   - Pasale la contraseña a la persona por un canal privado.
+- Roles del equipo:
+
+| Rol | Qué puede hacer |
+|---|---|
+| **Admin** | Todo el panel y los tickets |
+| **Operador de flota** | Mover bicis, equilibrar estaciones y manejar el taller |
+| **Finanzas** | Planes, cupones, pagos y reembolsos |
+| **Auditor** | Mirar reportes, datos, fichas y auditoría, sin cambiar nada |
+
+- **Prueba** marca una cuenta para que no cuente en los reportes.
 - **Ocultar / Mostrar** solo esconde la fila en tu navegador (por ejemplo, cuentas de prueba);
   no modifica la cuenta.
 - La cuenta **Superadmin** no se crea ni se modifica desde el panel.
+
+### Reportes, datos, auditoría y sistema
+
+- **Reportes:** elegí la pestaña (*Operación*, *Comercial*, *Soporte*, *Flota* o *Usuarios*) y el rango de fechas.
+  **Comparar con el período anterior** muestra cómo cambió cada número.
+- **Datos:** viajes, suscripciones y pagos. Un viaje en curso se puede cerrar desde ahí si sos Admin.
+- **Auditoría:** cada acción del equipo, con quién, cuándo y por qué.
+- **Sistema:** si la base de datos, la mensajería y los cobros funcionan.
+
+Los reportes y las tablas se pueden bajar como archivo **CSV**, que se abre con Excel.
 
 ---
 
@@ -339,7 +416,8 @@ En **Tickets**, el administrador ve tres listas (con filtro por categoría):
 
 1. **Tomar** un ticket abre el chat con el usuario. Solo vos (el admin que lo tomó) podés
    leerlo y escribir.
-2. Conversá con el usuario para entender el problema.
+2. Conversá con el usuario para entender el problema. **Sugerir respuesta con IA** te deja un borrador en el
+   campo de texto: leelo, corregilo y mandalo vos. Nunca se envía solo.
 3. Tocá **Gestionar usuario** para ver su estado y actuar (ver abajo).
 4. Al terminar, **Marcar como resuelto**. El chat se cierra para los dos.
 
@@ -375,3 +453,5 @@ y como notificación.
 | "ya tenes un pago pendiente por el plan…" | Pagá o rechazá ese pago en **Mi cuenta → Pagos** antes de contratar otro plan. |
 | Mi cuenta está bloqueada | Pagá los cargos de tiempo extra pendientes y abrí un ticket **Cuenta o plan** pidiendo el desbloqueo. |
 | No puedo ingresar después de varios intentos | Esperá 15 minutos. |
+| "La IA no está disponible ahora" | Respondé el ticket a mano: el resto funciona igual. |
+| "el registro municipal no responde" | La estación funciona igual. Probá verificarla más tarde. |

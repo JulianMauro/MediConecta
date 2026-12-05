@@ -146,6 +146,18 @@ cambiá `activos >= STRIKES_PARA_BLOQUEAR` por `>` y corré `StrikeServiceTest`.
 
 ---
 
+## 8. Manual de usuario (punto 50)
+
+`MANUAL-USUARIO.md` quedó al día con todo el panel nuevo: roles, operación y taller, cupones, pagos, reportes,
+auditoría, habilitación municipal y sugerencias con IA.
+
+Se probó haciendo las tareas en la app con los nombres de botones del manual: 11 pantallas del panel y el recorrido completo
+de un cliente (contratar con cupón, pagar, sacar y devolver una bici, abrir un ticket).
+
+**Corregido:** el manual decía que se puede dar de baja una estación, pero el panel no tiene ese botón.
+
+---
+
 ## Estado de la Parte A
 
 | Punto | Estado |
@@ -154,7 +166,8 @@ cambiá `activos >= STRIKES_PARA_BLOQUEAR` por `>` y corré `StrikeServiceTest`.
 | 21, 28 (IA) | 🟨 Hecho; falta probarlo con una clave real |
 | 36 (Testcontainers) | 🟨 El broker de los tests es real, pero embebido. Falta PostgreSQL en contenedor |
 | 24, 25 (cobertura y mutation de mis módulos) | ✅ Hecho |
-| 50, 51 (manual y documentación final) | ⬜ |
+| 50 (manual) | ✅ Hecho |
+| 51 (documentación final) | ⬜ |
 
 **Falta probar todo con Docker** (`docker compose up --build`): en esta PC se cae. Se probó con la base en memoria, el
 simulador municipal y un ActiveMQ real dentro de los tests.

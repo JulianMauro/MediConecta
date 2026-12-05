@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { estacionesApi } from '../../api/estaciones';
+import { actualizarEstacion, verificarHabilitacion, type EstacionGestion } from '../../api/habilitacion';
 import { ApiError } from '../../api/client';
 import { Modal } from '../ui/Modal';
 import { Field } from '../ui/Field';
-import type { AnclajeResponse, EstacionResponse } from '../../types/dto';
+import type { AnclajeResponse } from '../../types/dto';
 
 const FORM_VACIO = { nombre: '', direccion: '', capacidad: 10 };
 
@@ -12,14 +13,15 @@ interface Props {
 }
 
 export function EstacionesSection({ onCambio }: Props) {
-	const [estaciones, setEstaciones] = useState<EstacionResponse[]>([]);
+	const [estaciones, setEstaciones] = useState<EstacionGestion[]>([]);
 	// Un solo modal para alta y edicion: el formulario es identico, lo unico que
 	// cambia es el titulo, el texto del boton y a que endpoint pega al guardar.
 	const [modoModal, setModoModal] = useState<'crear' | 'editar' | null>(null);
-	const [editandoId, setEditandoId] = useState<number | null>(null);
+	const [editando, setEditando] = useState<EstacionGestion | null>(null);
 	const [form, setForm] = useState(FORM_VACIO);
 	const [error, setError] = useState<string | null>(null);
 	const [guardando, setGuardando] = useState(false);
+	const [avisoHabilitacion, setAvisoHabilitacion] = useState<string | null>(null);
 
 	const [expandidaId, setExpandidaId] = useState<number | null>(null);
 	const [anclajes, setAnclajes] = useState<AnclajeResponse[]>([]);
@@ -29,21 +31,21 @@ export function EstacionesSection({ onCambio }: Props) {
 	const [errorAnclaje, setErrorAnclaje] = useState<string | null>(null);
 
 	function recargar() {
-		estacionesApi.listar().then(setEstaciones);
+		estacionesApi.listar().then((lista) => setEstaciones(lista as EstacionGestion[]));
 	}
 
 	useEffect(recargar, []);
 
 	function abrirCrear() {
 		setForm(FORM_VACIO);
-		setEditandoId(null);
+		setEditando(null);
 		setError(null);
 		setModoModal('crear');
 	}
 
-	function abrirEditar(est: EstacionResponse) {
+	function abrirEditar(est: EstacionGestion) {
 		setForm({ nombre: est.nombre, direccion: est.direccion, capacidad: est.capacidad });
-		setEditandoId(est.id);
+		setEditando(est);
 		setError(null);
 		setModoModal('editar');
 	}
@@ -52,10 +54,10 @@ export function EstacionesSection({ onCambio }: Props) {
 		setError(null);
 		setGuardando(true);
 		try {
-			if (editandoId != null) {
+			if (editando) {
 				// El update no manda coordenadas: si cambio la direccion, el backend
 				// las recalcula solo (y las borra si no las puede resolver).
-				await estacionesApi.actualizar(editandoId, form);
+				await actualizarEstacion(editando, form);
 			} else {
 				await estacionesApi.crear({ ...form, latitud: null, longitud: null });
 			}
@@ -63,7 +65,7 @@ export function EstacionesSection({ onCambio }: Props) {
 			recargar();
 			onCambio?.();
 		} catch (err) {
-			const accion = editandoId != null ? 'guardar los cambios' : 'crear la estación';
+			const accion = editando ? 'guardar los cambios' : 'crear la estación';
 			setError(err instanceof ApiError ? err.message : `no se pudo ${accion}`);
 		} finally {
 			setGuardando(false);
@@ -84,7 +86,21 @@ export function EstacionesSection({ onCambio }: Props) {
 		}
 	}
 
+	async function verificar(id: number) {
+		setAvisoHabilitacion(null);
+		setGuardando(true);
+		try {
+			await verificarHabilitacion(id);
+			recargar();
+		} catch (err) {
+			setAvisoHabilitacion(err instanceof ApiError ? err.message : 'no se pudo consultar al municipio');
+		} finally {
+			setGuardando(false);
+		}
+	}
+
 	async function expandir(id: number) {
+		setAvisoHabilitacion(null);
 		if (expandidaId === id) {
 			setExpandidaId(null);
 			return;
@@ -178,6 +194,19 @@ export function EstacionesSection({ onCambio }: Props) {
 										Recalcular desde la dirección
 									</button>
 								</p>
+								<p className="ayuda">
+									{est.habilitacionExpediente
+										? `Habilitación municipal: ${est.habilitacionExpediente}, vence el ${est.habilitacionVence?.split('-').reverse().join('/')}.`
+										: 'Habilitación municipal sin verificar.'}{' '}
+									<button className="boton-texto boton-chico" onClick={() => verificar(est.id)} disabled={guardando}>
+										Verificar con el municipio
+									</button>
+								</p>
+								{avisoHabilitacion && (
+									<p className="error" role="alert">
+										{avisoHabilitacion}
+									</p>
+								)}
 								<ul className="chips">
 									{anclajes.map((a) => (
 										<li key={a.id} className={`chip chip-${a.estado.toLowerCase()}`}>

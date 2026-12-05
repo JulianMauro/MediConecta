@@ -67,6 +67,7 @@ async function intentarRefresh(): Promise<boolean> {
 
 interface Opciones {
 	body?: unknown;
+	headers?: Record<string, string>;
 	autenticado?: boolean;
 }
 
@@ -80,6 +81,7 @@ async function request<T>(method: string, path: string, opciones: Opciones = {},
 	const esFormulario = body instanceof FormData;
 
 	const headers: Record<string, string> = esFormulario ? {} : { 'Content-Type': 'application/json' };
+	Object.assign(headers, opciones.headers);
 	if (autenticado) {
 		const token = getAccessToken();
 		if (token) headers.Authorization = `Bearer ${token}`;

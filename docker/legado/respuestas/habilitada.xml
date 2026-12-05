@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <h:ConsultarHabilitacionResponse xmlns:h="http://municipio.example/habilitaciones">
+      <h:expediente>{{expediente}}</h:expediente>
+      <h:vence>{{vence}}</h:vence>
+    </h:ConsultarHabilitacionResponse>
+  </soap:Body>
+</soap:Envelope>

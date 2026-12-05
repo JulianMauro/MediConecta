@@ -1,5 +1,7 @@
 package com.mediconecta.modulos.estacion.dto;
 
+import java.time.LocalDate;
+
 import com.mediconecta.modulos.estacion.entity.Estacion;
 
 public record EstacionResponse(
@@ -9,7 +11,10 @@ public record EstacionResponse(
 		Double latitud,
 		Double longitud,
 		int capacidad,
-		boolean activa
+		boolean activa,
+		String habilitacionExpediente,
+		LocalDate habilitacionVence,
+		long version
 ) {
 
 	public static EstacionResponse desde(Estacion estacion) {
@@ -20,6 +25,9 @@ public record EstacionResponse(
 				estacion.getLatitud(),
 				estacion.getLongitud(),
 				estacion.getCapacidad(),
-				estacion.isActiva());
+				estacion.isActiva(),
+				estacion.getHabilitacionExpediente(),
+				estacion.getHabilitacionVence(),
+				estacion.getVersion());
 	}
 }

@@ -1,11 +1,14 @@
 package com.mediconecta.modulos.estacion.entity;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 
 @Entity
@@ -32,6 +35,18 @@ public class Estacion {
 
 	@Column(nullable = false)
 	private boolean activa;
+
+	/** Habilitacion del municipio. Null = todavia no se verifico. */
+	@Column(name = "habilitacion_expediente", length = 40)
+	private String habilitacionExpediente;
+
+	@Column(name = "habilitacion_vence")
+	private LocalDate habilitacionVence;
+
+	/** JPA la incrementa en cada cambio: es el ETag que evita que dos ediciones a la vez se pisen. */
+	@Version
+	@Column(columnDefinition = "bigint default 0 not null")
+	private long version;
 
 	protected Estacion() {
 	}
@@ -78,6 +93,29 @@ public class Estacion {
 	public void asignarCoordenadas(double latitud, double longitud) {
 		this.latitud = latitud;
 		this.longitud = longitud;
+	}
+
+	public void habilitar(String expediente, LocalDate vence) {
+		this.habilitacionExpediente = expediente;
+		this.habilitacionVence = vence;
+	}
+
+	/** La habilitacion es de un lugar: si la estacion se muda, hay que pedirla de nuevo. */
+	public void limpiarHabilitacion() {
+		this.habilitacionExpediente = null;
+		this.habilitacionVence = null;
+	}
+
+	public String getHabilitacionExpediente() {
+		return habilitacionExpediente;
+	}
+
+	public LocalDate getHabilitacionVence() {
+		return habilitacionVence;
+	}
+
+	public long getVersion() {
+		return version;
 	}
 
 	public Long getId() {

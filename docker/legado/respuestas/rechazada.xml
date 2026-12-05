@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>soap:Client</faultcode>
+      <faultstring>Habilitacion rechazada</faultstring>
+      <detail>
+        <h:HabilitacionRechazada xmlns:h="http://municipio.example/habilitaciones">
+          <h:motivo>la direccion esta en una zona protegida</h:motivo>
+        </h:HabilitacionRechazada>
+      </detail>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>

@@ -3,6 +3,7 @@
 # Contenedores:
 #   postgres -> la base de datos
 #   activemq -> el broker JMS (colas de tickets/chat, topico de eventos de viaje)
+#   legado   -> simulador del registro municipal (SOAP)
 #   backend  -> la aplicacion Spring Boot (API)
 #   frontend -> nginx: sirve la app web y reenvia /api al backend
 #   pgadmin  -> interfaz web de la base (opcional, solo para la PC)
@@ -94,6 +95,16 @@ services:
       retries: 10
       start_period: 30s
 
+  legado:
+    # Simula al registro municipal de habilitaciones, el sistema legado que se consulta por SOAP.
+    # WSDL en http://localhost:8090/habilitaciones?wsdl
+    build: ./docker/legado
+    container_name: mediconecta-legado
+    ports:
+      - "127.0.0.1:8090:8090"
+    networks:
+      - mediconecta-network
+
   backend:
     build: .
     container_name: mediconecta-backend
@@ -105,6 +116,7 @@ services:
       ACTIVEMQ_BROKER_URL: tcp://activemq:61616
       ACTIVEMQ_USER: ${ACTIVEMQ_USER:-admin}
       ACTIVEMQ_PASSWORD: ${ACTIVEMQ_PASSWORD:-admin}
+      REGISTRO_MUNICIPAL_URL: http://legado:8090/habilitaciones
       JWT_SECRET: ${JWT_SECRET:-mediconecta-clave-secreta-de-desarrollo-cambiar-en-produccion-1234567890}
       GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@mediconecta.com}

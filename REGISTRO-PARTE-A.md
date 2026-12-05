@@ -52,3 +52,44 @@ que el aviso llega. También prueba el mensaje repetido, el inválido y el tópi
 
 **Te pueden preguntar:** *¿por qué validar el emisor si ya se valida la firma?* Porque si otro sistema comparte la
 clave, sus tokens tendrían firma correcta. El emisor los distingue.
+
+---
+
+## 3. Integración SOAP con un sistema legado (punto 20)
+
+PeopleBikes consulta al **Registro Municipal de Habilitaciones** si el lugar de una estación está habilitado.
+En el panel: Estaciones → abrir una → **Verificar con el municipio**.
+
+- El sistema legado es un simulador propio, en el contenedor `legado` (carpeta `docker/legado/`). Publica su WSDL en
+  `http://localhost:8090/habilitaciones?wsdl`.
+- El cliente está en `estacion/habilitacion/RegistroMunicipalCliente.java`.
+
+**Para mostrar cada caso en la demo**, alcanza con poner estas palabras en la dirección de la estación:
+
+| La dirección contiene | Qué pasa | Qué ve el usuario |
+|---|---|---|
+| cualquier cosa | Responde bien | El expediente y su vencimiento |
+| `zona protegida` | Fault de negocio | 422 con el motivo del municipio |
+| `falla` | Fault técnico | 502 con un texto propio, sin datos internos |
+| `demora` | No contesta | 503 a los 5 segundos; la estación sigue funcionando |
+
+Después de 3 fallos seguidos deja de llamar por 30 segundos (*circuit breaker*).
+
+**Te pueden preguntar:**
+
+- *¿Qué es XXE y cómo lo evitan?* Un XML puede traer un `DOCTYPE` que le pide al lector abrir archivos del servidor.
+  El lector rechaza cualquier XML con `DOCTYPE` (`XmlSeguro.java`). Hay un test que lo intenta.
+- *¿Por qué no usaron una librería de SOAP?* Es una sola operación. Así se ve entero cómo se arma el mensaje y cómo se
+  protege la lectura. Un test valida los mensajes contra el WSDL.
+
+---
+
+## 4. Repetir un pedido o editar a la vez (puntos 33 y 34)
+
+- **`Idempotency-Key`:** si un cliente repite un POST con la misma clave, se ejecuta una vez y las dos veces recibe la
+  misma respuesta. Vale para toda la API (`web/idempotencia/`). Con la misma clave y otros datos da 422.
+- **`ETag`:** al leer una estación, la API manda su versión. Al editarla, el front la devuelve en `If-Match`. Si otra
+  persona la cambió en el medio da **412** y no pisa nada.
+
+**Te pueden preguntar:** *¿cuál es la diferencia?* La clave evita **crear dos veces** lo mismo. El ETag evita que una
+edición **borre** la de otro.

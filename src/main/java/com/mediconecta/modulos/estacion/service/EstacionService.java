@@ -11,6 +11,7 @@ import com.mediconecta.modulos.estacion.dto.EstacionRequest;
 import com.mediconecta.modulos.estacion.dto.EstacionResponse;
 import com.mediconecta.modulos.estacion.dto.EstacionUpdateRequest;
 import com.mediconecta.modulos.estacion.entity.Estacion;
+import com.mediconecta.modulos.estacion.habilitacion.Habilitacion;
 import com.mediconecta.modulos.estacion.repository.AnclajeRepository;
 import com.mediconecta.modulos.estacion.repository.EstacionRepository;
 
@@ -66,10 +67,16 @@ public class EstacionService {
 	 *    conservarlas: una estacion sin pin es un dato faltante, pero una estacion
 	 *    con el pin de su direccion anterior es un dato erroneo, y manda gente a un
 	 *    lugar donde no hay bicis.
+	 *
+	 * versionEsperada es la que vio quien edita (If-Match). Null = no la mando, no se controla.
 	 */
 	@Transactional
-	public EstacionResponse actualizar(Long id, EstacionUpdateRequest request) {
+	public EstacionResponse actualizar(Long id, EstacionUpdateRequest request, Long versionEsperada) {
 		Estacion estacion = buscar(id);
+		if (versionEsperada != null && versionEsperada != estacion.getVersion()) {
+			throw new ResponseStatusException(HttpStatus.PRECONDITION_FAILED,
+					"otra persona modifico esta estacion: actualiza la pagina antes de guardar");
+		}
 
 		long anclajesCreados = anclajeRepository.countByEstacionId(id);
 		if (request.capacidad() < anclajesCreados) {
@@ -83,13 +90,15 @@ public class EstacionService {
 		estacion.actualizarDatos(request.nombre().trim(), direccionNueva, request.capacidad());
 
 		if (cambioLaDireccion) {
+			estacion.limpiarHabilitacion();
 			geocodingService.geocodificar(direccionNueva)
 					.ifPresentOrElse(
 							c -> estacion.asignarCoordenadas(c.latitud(), c.longitud()),
 							estacion::limpiarCoordenadas);
 		}
 
-		// Dentro de la transaccion, JPA detecta el cambio y persiste solo.
+		// flush: guarda ya, para devolver el numero de version nuevo.
+		estacionRepository.flush();
 		return EstacionResponse.desde(estacion);
 	}
 
@@ -110,6 +119,14 @@ public class EstacionService {
 						"no se pudieron obtener las coordenadas de \"" + estacion.getDireccion()
 								+ "\": revisa la direccion o la configuracion de la API key"));
 		estacion.asignarCoordenadas(coordenadas.latitud(), coordenadas.longitud());
+		return EstacionResponse.desde(estacion);
+	}
+
+	@Transactional
+	public EstacionResponse registrarHabilitacion(Long id, Habilitacion habilitacion) {
+		Estacion estacion = buscar(id);
+		estacion.habilitar(habilitacion.expediente(), habilitacion.vence());
+		estacionRepository.flush();
 		return EstacionResponse.desde(estacion);
 	}
 

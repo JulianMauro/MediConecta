@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>soap:Server</faultcode>
+      <faultstring>ORA-12541: TNS no listener en host padron01 (HabilitacionesDAO.java:88)</faultstring>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>

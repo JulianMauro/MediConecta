@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Contrato del Registro Municipal de Habilitaciones (sistema legado). SOAP 1.1, document/literal. -->
+<wsdl:definitions name="Habilitaciones"
+    targetNamespace="http://municipio.example/habilitaciones"
+    xmlns:tns="http://municipio.example/habilitaciones"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://municipio.example/habilitaciones" elementFormDefault="qualified">
+      <xsd:element name="ConsultarHabilitacion">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="direccion">
+              <xsd:simpleType>
+                <xsd:restriction base="xsd:string">
+                  <xsd:minLength value="1"/>
+                  <xsd:maxLength value="255"/>
+                </xsd:restriction>
+              </xsd:simpleType>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ConsultarHabilitacionResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="expediente" type="xsd:string"/>
+            <xsd:element name="vence" type="xsd:date"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <!-- Fault de negocio: la consulta anduvo, pero el municipio no habilita ese lugar. -->
+      <xsd:element name="HabilitacionRechazada">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="motivo" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="ConsultarHabilitacionRequest">
+    <wsdl:part name="parameters" element="tns:ConsultarHabilitacion"/>
+  </wsdl:message>
+  <wsdl:message name="ConsultarHabilitacionResponse">
+    <wsdl:part name="parameters" element="tns:ConsultarHabilitacionResponse"/>
+  </wsdl:message>
+  <wsdl:message name="HabilitacionRechazada">
+    <wsdl:part name="fault" element="tns:HabilitacionRechazada"/>
+  </wsdl:message>
+
+  <wsdl:portType name="HabilitacionesPortType">
+    <wsdl:operation name="ConsultarHabilitacion">
+      <wsdl:input message="tns:ConsultarHabilitacionRequest"/>
+      <wsdl:output message="tns:ConsultarHabilitacionResponse"/>
+      <wsdl:fault name="HabilitacionRechazada" message="tns:HabilitacionRechazada"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="HabilitacionesBinding" type="tns:HabilitacionesPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="ConsultarHabilitacion">
+      <soap:operation soapAction="http://municipio.example/habilitaciones/ConsultarHabilitacion"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="HabilitacionRechazada"><soap:fault name="HabilitacionRechazada" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="Habilitaciones">
+    <wsdl:port name="HabilitacionesPort" binding="tns:HabilitacionesBinding">
+      <soap:address location="http://localhost:8090/habilitaciones"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

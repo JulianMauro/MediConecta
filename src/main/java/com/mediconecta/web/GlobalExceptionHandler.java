@@ -3,6 +3,7 @@ package com.mediconecta.web;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -73,6 +74,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		log.warn("conflicto de datos: {}", ex.getClass().getSimpleName());
 		return responder(ex, new HttpHeaders(), HttpStatus.CONFLICT,
 				"los datos chocan con algo que ya existe: actualiza la pagina y proba de nuevo", request);
+	}
+
+	/** Dos ediciones en el mismo instante sobre algo con version (ver Estacion): gana la primera. */
+	@ExceptionHandler(OptimisticLockingFailureException.class)
+	public ResponseEntity<Object> manejarEdicionSimultanea(OptimisticLockingFailureException ex, WebRequest request) {
+		return responder(ex, new HttpHeaders(), HttpStatus.PRECONDITION_FAILED,
+				"otra persona lo modifico al mismo tiempo: actualiza la pagina y proba de nuevo", request);
 	}
 
 	@ExceptionHandler(JmsException.class)

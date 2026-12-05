@@ -5,7 +5,8 @@ Los números son los de la tabla de status de [FALTANTES-ENTREGA-FINAL.md](FALTA
 - **Parte A — Integración** (branch `final-integracion`): construye lo que le falta al sistema.
 - **Parte B — Calidad** (branch `final-calidad`): prueba y mide el sistema, y arma los documentos del QA. Instrucciones paso a paso: [PARTE-B.md](PARTE-B.md).
 
-Los dos branches salen de `panel-admin-completo`. Ninguna parte necesita que la otra termine para avanzar.
+`final-calidad` sale de `final-integracion`, que ya tiene casi toda la Parte A hecha. Cada uno sigue en el suyo.
+Para traer lo último del otro: `git fetch` y `git merge origin/final-integracion`.
 
 ---
 
@@ -71,25 +72,17 @@ Los dos branches salen de `panel-admin-completo`. Ninguna parte necesita que la 
 3. **B no toca el `pom.xml`.** El mínimo de cobertura se sube al final, ya con todo junto.
 4. **Nadie edita `FALTANTES-ENTREGA-FINAL.md` en su branch.** El estado se marca en Jira y la tabla se actualiza al juntar.
 
-En los tests de Postman, B controla el **código** de estado (404, 409) y no el texto del error: A le está cambiando el formato.
-
 ---
 
 ## Empezar
 
-Parte A:
-
-```
-git fetch
-git switch -c final-integracion origin/panel-admin-completo
-git push -u origin final-integracion
-```
+Parte A: ya está creada. Es el branch `final-integracion`.
 
 Parte B:
 
 ```
 git fetch
-git switch -c final-calidad origin/panel-admin-completo
+git switch -c final-calidad origin/final-integracion
 git push -u origin final-calidad
 ```
 
@@ -97,10 +90,9 @@ Cada uno commitea con **su** usuario de Git: la consigna pide participación vis
 
 ## Juntar (domingo 06/12 al mediodía)
 
-1. PR de `final-calidad` a `panel-admin-completo`, y merge.
-2. PR de `final-integracion` a `panel-admin-completo`, y merge.
-3. Con todo junto: correr los tests, `docker compose up --build`, y repetir carga, ZAP y cobertura. Esos son los números que van en los informes.
-4. PR de `panel-admin-completo` a `main`.
+1. PR de `final-calidad` a `final-integracion`, y merge.
+2. Con todo junto: correr los tests, `docker compose up --build`, y repetir carga, ZAP y cobertura. Esos son los números que van en los informes.
+3. PR de `final-integracion` a `main`.
 
 ## Lo que hacen juntos
 

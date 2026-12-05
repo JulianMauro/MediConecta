@@ -21,13 +21,13 @@ Hace falta Git, Docker Desktop, Java 17 y Node 22.
 ```
 git clone https://github.com/JulianMauro/MediConecta.git
 cd MediConecta
-git switch -c final-calidad origin/panel-admin-completo
+git switch -c final-calidad origin/final-integracion
 git push -u origin final-calidad
 docker compose up -d --build
 ```
 
 - La app queda en `http://localhost`. Admin de desarrollo: `admin@mediconecta.com` / `admin1234`.
-- Tests del backend, sin Docker: `./mvnw verify` (en Windows, `.\mvnw.cmd verify`). Tienen que dar 175 en verde.
+- Tests del backend, sin Docker: `./mvnw verify` (en Windows, `.\mvnw.cmd verify`). Tienen que pasar todos (292, con 1 salteado que necesita una clave de IA).
 - Los commits van con **tu** usuario de Git. Revisarlo con `git config user.name` y `git config user.email`.
 
 ## 2. Reglas
@@ -56,7 +56,7 @@ Los números son los de la tabla de status. 🔴 = sin esto se desaprueba.
 - Backend: `bash ./mvnw -B verify` con Java 17. **Usar `bash` adelante:** `mvnw` no tiene permiso de ejecución en Git.
 - Front: `npm ci`, `npm run lint` y `npm run build` en `frontend/`, con Node 22.
 - Subir `target/site/jacoco/` como artefacto, y correr gitleaks con el historial completo (`fetch-depth: 0`).
-- *Listo cuando:* está en verde y tarda menos de 15 minutos. Ahí conviene un PR solo con el CI a `panel-admin-completo`, así la Parte A también lo usa.
+- *Listo cuando:* está en verde y tarda menos de 15 minutos. Ahí conviene un PR solo con el CI a `final-integracion`, así la Parte A también lo usa.
 
 **🔴 gitleaks (11).** Escanear todo el historial.
 - Puede marcar las claves de desarrollo que vienen por defecto (`JWT_SECRET`, `admin1234`). Esas se justifican en `.gitleaks.toml`.
@@ -78,7 +78,7 @@ Los números son los de la tabla de status. 🔴 = sin esto se desaprueba.
 
 ### Después: para sacar al menos 4 en cada eje
 
-**Cobertura y mutation (24, 25).** Metas del sistema: 80 % de líneas, 70 % de ramas y 60 % de mutation. Hoy: 56,9 % y 42,5 %. El mutation total todavía no se midió.
+**Cobertura y mutation (24, 25).** Metas del sistema: 80 % de líneas, 70 % de ramas y 60 % de mutation. Hoy: 67,1 % y 55,7 %. Los módulos de la Parte A ya cumplen: lo que falta es de los de abajo.
 
 | Módulo | Líneas sin cubrir | Ramas sin cubrir |
 |---|---|---|
@@ -119,7 +119,7 @@ Los números son los de la tabla de status. 🔴 = sin esto se desaprueba.
 
 ### Si queda tiempo
 
-- **Postman y contrato (35, 37):** la OpenAPI está en `http://localhost/api/docs` (131 operaciones). Controlar el código de estado y no el texto del error, porque la Parte A está cambiando el formato.
+- **Postman y contrato (35, 37):** la OpenAPI está en `http://localhost/api/docs` (más de 130 operaciones). Todos los errores salen en formato Problem Details: el motivo está en `detail`.
 - **Lint y accesibilidad (6, 38):** quedan 11 warnings. Lighthouse de 90 o más, y probar a 360, 768 y 1280 px.
 - **Suite 3 veces seguidas (39)** con el mismo resultado.
 - **Lecciones aprendidas (48):** 3 defectos que se detectaron tarde.
@@ -135,4 +135,4 @@ Los números son los de la tabla de status. 🔴 = sin esto se desaprueba.
 
 ## 5. Al terminar
 
-PR de `final-calidad` a `panel-admin-completo`, el domingo 06/12 al mediodía. Los pasos para juntar están en `REPARTO.md`.
+PR de `final-calidad` a `final-integracion`, el domingo 06/12 al mediodía. Los pasos para juntar están en `REPARTO.md`.

@@ -129,6 +129,23 @@ Está explicado en `docs/arquitectura/stateful-stateless.md`. El stateful es `Us
 
 ---
 
+## 7. Tests de mis módulos (puntos 24 y 25)
+
+Se agregaron 62 tests a pagos, estaciones, viajes, strikes y notificaciones.
+
+| | Antes | Ahora | Mínimo de la cátedra |
+|---|---|---|---|
+| Líneas (módulos de la Parte A) | 42 % | **88,6 %** | 80 % |
+| Ramas | 24 % | **84 %** | 70 % |
+| Mutation | sin medir | **73 %** | 60 % |
+
+El sistema completo está en 67,1 % y 55,7 %: lo que falta para llegar a 80 y 70 es de la Parte B.
+
+**Te pueden preguntar:** *¿qué pasa si cambio una condición?* Algún test falla. Para practicarlo: en `StrikeService`,
+cambiá `activos >= STRIKES_PARA_BLOQUEAR` por `>` y corré `StrikeServiceTest`. Después volvé a dejarlo como estaba.
+
+---
+
 ## Estado de la Parte A
 
 | Punto | Estado |
@@ -136,7 +153,7 @@ Está explicado en `docs/arquitectura/stateful-stateless.md`. El stateful es `Us
 | 15, 16, 17, 18, 19, 20, 22, 26, 33, 34, 49 | ✅ Hecho |
 | 21, 28 (IA) | 🟨 Hecho; falta probarlo con una clave real |
 | 36 (Testcontainers) | 🟨 El broker de los tests es real, pero embebido. Falta PostgreSQL en contenedor |
-| 24, 25 (cobertura y mutation de mis módulos) | ⬜ Lo más flojo es `pago`: 53 de 251 líneas |
+| 24, 25 (cobertura y mutation de mis módulos) | ✅ Hecho |
 | 50, 51 (manual y documentación final) | ⬜ |
 
 **Falta probar todo con Docker** (`docker compose up --build`): en esta PC se cae. Se probó con la base en memoria, el

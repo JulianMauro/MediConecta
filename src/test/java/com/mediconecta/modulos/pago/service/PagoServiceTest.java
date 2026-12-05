@@ -126,4 +126,64 @@ class PagoServiceTest {
 		assertThatThrownBy(pago::anular).isInstanceOf(IllegalStateException.class);
 		assertThat(pago.getEstado()).isEqualTo(EstadoPago.PAGADO);
 	}
+
+	@Test
+	void unPagoRechazadoNoSePuedeConfirmar() {
+		Pago pago = pendiente();
+		pago.rechazar();
+
+		assertThatThrownBy(() -> pagoService.confirmar(cliente, 3L, "REF")).hasMessageContaining("rechazado");
+		assertThat(pago.getEstado()).isEqualTo(EstadoPago.RECHAZADO);
+	}
+
+	@Test
+	void unPagoReembolsadoNoVuelveAPagado() {
+		Pago pago = pendiente();
+		pago.confirmar("REF");
+		pago.reembolsar("se arrepintio", null);
+
+		assertThatThrownBy(() -> pagoService.confirmarPorPasarela(3L, "REF")).hasMessageContaining("reembolsado");
+		assertThat(pago.getEstado()).isEqualTo(EstadoPago.REEMBOLSADO);
+	}
+
+	@Test
+	void rechazarUnPagoPendienteLoCierra() {
+		Pago pago = pendiente();
+
+		assertThat(pagoService.rechazar(cliente, 3L).estado()).isEqualTo(EstadoPago.RECHAZADO);
+		assertThat(pago.getFechaResolucion()).isNotNull();
+	}
+
+	@Test
+	void unPagoYaCobradoNoSePuedeRechazar() {
+		Pago pago = pendiente();
+		pago.confirmar("REF");
+
+		assertThatThrownBy(() -> pagoService.rechazar(cliente, 3L)).hasMessageContaining("ya fue confirmado");
+		assertThat(pago.getEstado()).isEqualTo(EstadoPago.PAGADO);
+	}
+
+	@Test
+	void nadieOperaSobreElPagoDeOtroSalvoUnAdmin() {
+		pendiente();
+
+		assertThatThrownBy(() -> pagoService.confirmar(Datos.cliente(11L), 3L, "REF"))
+				.hasMessageContaining("pago de otro usuario");
+		assertThat(pagoService.rechazar(Datos.admin(99L), 3L).estado()).isEqualTo(EstadoPago.RECHAZADO);
+	}
+
+	@Test
+	void unPagoInexistenteDa404() {
+		when(pagoRepository.findById(8L)).thenReturn(Optional.empty());
+		when(pagoRepository.findByIdParaActualizar(8L)).thenReturn(Optional.empty());
+
+		assertThatThrownBy(() -> pagoService.obtener(cliente, 8L)).hasMessageContaining("404");
+		assertThatThrownBy(() -> pagoService.confirmarPorPasarela(8L, "MP")).hasMessageContaining("404");
+	}
+
+	private Pago pendiente() {
+		Pago pago = Datos.conId(new Pago(cliente, null, Datos.membresia(), ConceptoPago.MEMBRESIA, BigDecimal.TEN), 3L);
+		when(pagoRepository.findByIdParaActualizar(3L)).thenReturn(Optional.of(pago));
+		return pago;
+	}
 }

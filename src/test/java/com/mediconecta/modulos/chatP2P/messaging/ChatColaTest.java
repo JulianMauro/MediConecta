@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.activemq.command.ActiveMQQueue;
 import org.apache.activemq.command.ActiveMQTextMessage;
@@ -21,17 +22,17 @@ import org.apache.activemq.filter.MessageEvaluationContext;
 import org.apache.activemq.selector.SelectorParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.jms.support.converter.MessageConverter;
 
 import com.mediconecta.mensajeria.config.JmsConfig;
+import com.mediconecta.mensajeria.salida.BandejaSalida;
 import com.mediconecta.modulos.usuario.entity.Rol;
 
 import jakarta.jms.Connection;
 import jakarta.jms.ConnectionFactory;
+import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import jakarta.jms.MessageConsumer;
-import jakarta.jms.MessageProducer;
 import jakarta.jms.Session;
 
 /**
@@ -43,53 +44,44 @@ class ChatColaTest {
 
 	private final MessageConverter converter = new JmsConfig().jacksonJmsMessageConverter();
 	private Session session;
-	private MessageProducer producer;
+	private BandejaSalida bandeja;
+	private ConnectionFactory connectionFactory;
 	private ChatCola chatCola;
 
 	@BeforeEach
 	void setUp() throws Exception {
-		ConnectionFactory connectionFactory = mock(ConnectionFactory.class);
+		connectionFactory = mock(ConnectionFactory.class);
 		Connection connection = mock(Connection.class);
 		session = mock(Session.class);
-		producer = mock(MessageProducer.class);
+		bandeja = mock(BandejaSalida.class);
 
 		when(connectionFactory.createConnection()).thenReturn(connection);
 		when(connection.createSession(anyBoolean(), anyInt())).thenReturn(session);
 		when(connection.createSession(anyInt())).thenReturn(session);
 		when(session.createQueue(anyString())).thenAnswer(inv -> new ActiveMQQueue(inv.getArgument(0)));
-		when(session.createProducer(any())).thenReturn(producer);
 		when(session.createTextMessage(anyString())).thenAnswer(inv -> {
 			ActiveMQTextMessage mensaje = new ActiveMQTextMessage();
 			mensaje.setText(inv.getArgument(0));
 			return mensaje;
 		});
 
-		chatCola = new ChatCola(connectionFactory, converter, "chat.p2p");
+		chatCola = new ChatCola(bandeja, connectionFactory, converter, "chat.p2p");
 	}
 
 	@Test
-	void enviarPoneLasPropiedadesDelSelectorYUnTiempoDeVida() throws Exception {
+	void enviarDejaElMensajeEnLaBandejaConLasPropiedadesDelSelectorYUnTiempoDeVida() {
 		ChatMensajeJms enviado = mensaje(5L, 99L);
 
 		chatCola.enviar(enviado);
 
-		ArgumentCaptor<Message> capturado = ArgumentCaptor.forClass(Message.class);
-		ArgumentCaptor<Long> ttl = ArgumentCaptor.forClass(Long.class);
-		verify(producer).send(capturado.capture(), anyInt(), anyInt(), ttl.capture());
-
-		Message jms = capturado.getValue();
-		assertThat(jms.getLongProperty("ticketId")).isEqualTo(5L);
-		assertThat(jms.getLongProperty("destinatarioId")).isEqualTo(99L);
-		assertThat(ttl.getValue()).isEqualTo(Duration.ofDays(1).toMillis());
-		assertThat(converter.fromMessage(jms)).isEqualTo(enviado);
+		verify(bandeja).aCola("chat.p2p", enviado, Map.of("ticketId", 5L, "destinatarioId", 99L), Duration.ofDays(1));
 	}
 
 	@Test
 	void elSelectorSoloMatcheaAlDestinatarioDeEseTicket() throws Exception {
-		chatCola.enviar(mensaje(5L, 99L));
-		ArgumentCaptor<Message> capturado = ArgumentCaptor.forClass(Message.class);
-		verify(producer).send(capturado.capture(), anyInt(), anyInt(), anyLong());
-		ActiveMQTextMessage jms = (ActiveMQTextMessage) capturado.getValue();
+		ActiveMQTextMessage jms = new ActiveMQTextMessage();
+		jms.setLongProperty("ticketId", 5L);
+		jms.setLongProperty("destinatarioId", 99L);
 
 		assertThat(matchea(ChatCola.selector(5L, 99L), jms)).isTrue();
 		assertThat(matchea(ChatCola.selector(5L, 10L), jms)).as("el remitente no recibe su propio mensaje").isFalse();
@@ -97,10 +89,10 @@ class ChatColaTest {
 	}
 
 	@Test
-	void elDestinoEsLaQueueDelChat() throws Exception {
-		chatCola.enviar(mensaje(5L, 99L));
+	void conElBrokerCaidoLeerDevuelveVacioEnVezDeFallar() throws Exception {
+		when(connectionFactory.createConnection()).thenThrow(new JMSException("broker apagado"));
 
-		verify(session).createProducer(eq(new ActiveMQQueue("chat.p2p")));
+		assertThat(chatCola.recibirPendientes(5L, 99L)).isEmpty();
 	}
 
 	@Test

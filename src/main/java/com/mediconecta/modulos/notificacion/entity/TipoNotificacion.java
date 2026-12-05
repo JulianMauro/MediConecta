@@ -11,5 +11,7 @@ public enum TipoNotificacion {
 	/** Su plan vence en pocos dias. Lo manda el job de vencimientos. */
 	PLAN_POR_VENCER,
 	/** Su plan llego a su fecha de fin y paso a VENCIDA. */
-	PLAN_VENCIDO
+	PLAN_VENCIDO,
+	/** Termino un viaje. La manda el suscriptor del topico viaje.eventos. */
+	VIAJE_FINALIZADO
 }

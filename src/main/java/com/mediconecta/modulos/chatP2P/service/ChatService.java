@@ -71,15 +71,27 @@ public class ChatService {
 	public List<ChatMensajeResponse> recibirNuevos(Long usuarioId, Long ticketId) {
 		validarParticipante(obtenerTicket(ticketId), usuarioId);
 
-		List<ChatMensajeJms> pendientes = chatCola.recibirPendientes(ticketId, usuarioId);
 		Instant ahora = Instant.now();
-		for (ChatMensajeJms pendiente : pendientes) {
-			chatMensajeRepository.findById(pendiente.mensajeId()).ifPresent(m -> m.marcarEntregado(ahora));
-		}
+		// El broker puede entregar dos veces el mismo mensaje: los ya entregados no se muestran de nuevo.
+		List<ChatMensajeJms> pendientes = chatCola.recibirPendientes(ticketId, usuarioId).stream()
+				.filter(pendiente -> esNuevo(pendiente, ahora))
+				.toList();
 
 		return pendientes.stream()
 				.map(pendiente -> ChatMensajeResponse.recibido(pendiente, ahora))
 				.toList();
+	}
+
+	private boolean esNuevo(ChatMensajeJms pendiente, Instant ahora) {
+		ChatMensaje guardado = chatMensajeRepository.findById(pendiente.mensajeId()).orElse(null);
+		if (guardado == null) {
+			return true;
+		}
+		if (guardado.getFechaEntrega() != null) {
+			return false;
+		}
+		guardado.marcarEntregado(ahora);
+		return true;
 	}
 
 	@Transactional(readOnly = true)

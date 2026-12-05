@@ -32,6 +32,7 @@ import com.mediconecta.modulos.usuario.repository.BloqueoCuentaRepository;
 import com.mediconecta.modulos.usuario.repository.UsuarioRepository;
 import com.mediconecta.modulos.viaje.dto.ViajeFinalizarRequest;
 import com.mediconecta.modulos.viaje.entity.Viaje;
+import com.mediconecta.modulos.viaje.messaging.ViajeEventosProducer;
 import com.mediconecta.modulos.viaje.repository.ViajeRepository;
 import com.mediconecta.testutil.Datos;
 
@@ -56,13 +57,16 @@ class ViajeServiceTest {
 	@Mock
 	private UsuariosActivosService usuariosActivosService;
 
+	@Mock
+	private ViajeEventosProducer eventos;
+
 	private ViajeService viajeService;
 	private Usuario cliente;
 
 	@BeforeEach
 	void setUp() {
 		viajeService = new ViajeService(viajeRepository, usuarioRepository, bicicletaRepository, anclajeRepository,
-				suscripcionUsuarioRepository, bloqueoCuentaRepository, strikeService, usuariosActivosService);
+				suscripcionUsuarioRepository, bloqueoCuentaRepository, strikeService, usuariosActivosService, eventos);
 		cliente = Datos.cliente(10L);
 	}
 
@@ -82,6 +86,7 @@ class ViajeServiceTest {
 		assertThat(destino.getEstado()).isEqualTo(EstadoDock.OCUPADO);
 		verify(usuariosActivosService).decrementar();
 		verify(strikeService, never()).generarPorExceso(any(), any());
+		verify(eventos).publicarFinalizado(viaje);
 	}
 
 	@Test
@@ -105,6 +110,7 @@ class ViajeServiceTest {
 				.isInstanceOf(ResponseStatusException.class)
 				.hasMessageContaining("no tenes un viaje en curso");
 		verify(usuariosActivosService, never()).decrementar();
+		verify(eventos, never()).publicarFinalizado(any());
 	}
 
 	@Test

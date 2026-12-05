@@ -31,6 +31,7 @@ import com.mediconecta.modulos.viaje.dto.ViajeFinalizarRequest;
 import com.mediconecta.modulos.viaje.dto.ViajeIniciarRequest;
 import com.mediconecta.modulos.viaje.dto.ViajeResponse;
 import com.mediconecta.modulos.viaje.entity.Viaje;
+import com.mediconecta.modulos.viaje.messaging.ViajeEventosProducer;
 import com.mediconecta.modulos.viaje.repository.ViajeRepository;
 
 
@@ -52,12 +53,13 @@ public class ViajeService {
 	private final BloqueoCuentaRepository bloqueoCuentaRepository;
 	private final StrikeService strikeService;
 	private final UsuariosActivosService usuariosActivosService;
+	private final ViajeEventosProducer eventos;
 
 	public ViajeService(ViajeRepository viajeRepository, UsuarioRepository usuarioRepository,
 			BicicletaRepository bicicletaRepository, AnclajeRepository anclajeRepository,
 			SuscripcionUsuarioRepository suscripcionUsuarioRepository,
 			BloqueoCuentaRepository bloqueoCuentaRepository, StrikeService strikeService,
-			UsuariosActivosService usuariosActivosService) {
+			UsuariosActivosService usuariosActivosService, ViajeEventosProducer eventos) {
 		this.viajeRepository = viajeRepository;
 		this.usuarioRepository = usuarioRepository;
 		this.bicicletaRepository = bicicletaRepository;
@@ -66,6 +68,7 @@ public class ViajeService {
 		this.bloqueoCuentaRepository = bloqueoCuentaRepository;
 		this.strikeService = strikeService;
 		this.usuariosActivosService = usuariosActivosService;
+		this.eventos = eventos;
 	}
 
 	@Transactional
@@ -162,6 +165,7 @@ public class ViajeService {
 		if (viaje.isExcedioTiempo() && !viaje.isExcesoCondonado()) {
 			strikeService.generarPorExceso(viaje.getUsuario(), viaje);
 		}
+		eventos.publicarFinalizado(viaje);
 	}
 
 	@Transactional(readOnly = true)

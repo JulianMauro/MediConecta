@@ -15,6 +15,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.mediconecta.web.Problema;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -81,11 +83,9 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
 			long segundos = intentos.segundosRestantes(bloqueo);
 			log.warn("login bloqueado por exceso de intentos: ip={} faltan={}s", ip, segundos);
 
-			response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
 			response.setHeader("Retry-After", String.valueOf(segundos));
-			response.setContentType("application/json;charset=UTF-8");
-			response.getWriter().write(
-					"{\"error\":\"demasiados intentos fallidos, probá de nuevo en " + segundos + " segundos\"}");
+			Problema.escribir(request, response, HttpStatus.TOO_MANY_REQUESTS,
+					"demasiados intentos fallidos, probá de nuevo en " + segundos + " segundos");
 			return;
 		}
 

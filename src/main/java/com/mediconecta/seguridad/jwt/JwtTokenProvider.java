@@ -38,6 +38,8 @@ public class JwtTokenProvider {
 	private static final String CLAIM_TIPO = "tipo";
 	private static final String TIPO_ACCESS = "access";
 	private static final String TIPO_REFRESH = "refresh";
+	/** Quien emite el token. Uno firmado con la misma clave por otro sistema no sirve aca. */
+	private static final String EMISOR = "peoplebikes";
 
 	private final SecretKey key;
 	private final long accessExpirationMs;
@@ -57,6 +59,7 @@ public class JwtTokenProvider {
 		Date ahora = new Date();
 
 		return Jwts.builder()
+				.issuer(EMISOR)
 				.subject(usuario.getId().toString())
 				.claim(CLAIM_EMAIL, usuario.getEmail())
 				.claim(CLAIM_ROL, usuario.getRol().name())
@@ -72,6 +75,7 @@ public class JwtTokenProvider {
 		Date ahora = new Date();
 
 		return Jwts.builder()
+				.issuer(EMISOR)
 				.subject(usuario.getId().toString())
 				.claim(CLAIM_TIPO, TIPO_REFRESH)
 				.issuedAt(ahora)
@@ -80,7 +84,7 @@ public class JwtTokenProvider {
 				.compact();
 	}
 
-	/** Verifica la firma y la expiracion. No toca la base de datos. */
+	/** Verifica la firma, el emisor y la expiracion. No toca la base de datos. */
 	public boolean validarToken(String token) {
 		try {
 			parsear(token);
@@ -116,6 +120,7 @@ public class JwtTokenProvider {
 	private Claims parsear(String token) {
 		return Jwts.parser()
 				.verifyWith(key)
+				.requireIssuer(EMISOR)
 				.build()
 				.parseSignedClaims(token)
 				.getPayload();

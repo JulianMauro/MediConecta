@@ -19,13 +19,13 @@ import org.springframework.security.config.annotation.web.configurers.HeadersCon
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.mediconecta.web.Problema;
 import com.mediconecta.seguridad.UserDetailsServiceImpl;
 import com.mediconecta.seguridad.hash.FuncionesHash;
 import com.mediconecta.seguridad.jwt.JwtAuthenticationFilter;
@@ -79,7 +79,10 @@ public class SecurityConfig {
 				// Sin token (o con uno invalido) devuelve 401, no 403.
 				// 403 queda reservado para "estas identificado pero tu rol no alcanza".
 				.exceptionHandling(ex -> ex
-						.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+						.authenticationEntryPoint((request, response, e) -> Problema.escribir(request, response,
+								HttpStatus.UNAUTHORIZED, "hace falta iniciar sesion"))
+						.accessDeniedHandler((request, response, e) -> Problema.escribir(request, response,
+								HttpStatus.FORBIDDEN, "tu usuario no tiene permiso para esta operacion")))
 				.authorizeHttpRequests(auth -> {
 					// Spring reenvia los errores a /error: si no se permite ese dispatch,
 					// el 401 o el 404 original se pierde y llega un 403 al cliente.

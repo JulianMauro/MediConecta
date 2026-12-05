@@ -108,7 +108,7 @@ async function request<T>(method: string, path: string, opciones: Opciones = {},
 	const data = texto ? JSON.parse(texto) : undefined;
 
 	if (!res.ok) {
-		const mensaje = (data && (data.message ?? data.error)) || `error ${res.status}`;
+		const mensaje = (data && (data.detail ?? data.message ?? data.error)) || `error ${res.status}`;
 		throw new ApiError(res.status, mensaje, data);
 	}
 
@@ -138,7 +138,7 @@ export async function descargarArchivo(path: string, reintentar = true): Promise
 		let mensaje = `error ${res.status}`;
 		try {
 			const data = await res.json();
-			mensaje = data.message ?? data.error ?? mensaje;
+			mensaje = data.detail ?? data.message ?? data.error ?? mensaje;
 		} catch {
 			// el cuerpo no era JSON: queda el mensaje por defecto
 		}

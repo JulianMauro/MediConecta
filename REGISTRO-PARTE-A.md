@@ -33,3 +33,22 @@ que el aviso llega. También prueba el mensaje repetido, el inválido y el tópi
 - *¿Por qué cola para tickets y tópico para viajes?* El ticket lo tiene que atender uno solo. El fin de un viaje
   les interesa a varios, y el viaje no necesita saber a quiénes.
 - *¿Y si un suscriptor está apagado?* La suscripción es **durable**: el broker le guarda los mensajes.
+
+---
+
+## 2. Todos los errores en un solo formato, y tokens ajenos rechazados (puntos 15 y 22)
+
+**Antes:** la API devolvía tres formatos de error distintos.
+
+**Ahora:** todos salen como **Problem Details** (RFC 9457): `title`, `status` y `detail`, con tipo
+`application/problem+json`. También los que nacen antes de llegar a los controllers: sin token (401), sin permiso
+(403) y fuerza bruta (429). Un error inesperado da 500 sin mostrar nada interno.
+
+- Código: `web/GlobalExceptionHandler.java` y `web/Problema.java`. El front ahora lee `detail`.
+- Se manda además `message`, igual a `detail`, para no romper lo que ya lo usaba. El estándar permite campos extra.
+- El **JWT** ahora lleva emisor (`peoplebikes`) y se rechaza cualquier otro. Al actualizar, hay que volver a iniciar sesión.
+
+**Tests:** `ProblemDetailsTest` prueba cada código, y un token vencido, de otro emisor y con otra firma.
+
+**Te pueden preguntar:** *¿por qué validar el emisor si ya se valida la firma?* Porque si otro sistema comparte la
+clave, sus tokens tendrían firma correcta. El emisor los distingue.

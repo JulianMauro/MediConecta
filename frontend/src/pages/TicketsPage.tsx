@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { ticketsApi } from '../api/tickets';
 import { chatApi } from '../api/chat';
 import { viajesApi } from '../api/viajes';
-import { ApiError } from '../api/client';
+import { api, ApiError } from '../api/client';
 import { tieneRol } from '../lib/roles';
 import { GestionUsuarioModal } from '../components/soporte/GestionUsuarioModal';
 import type { CategoriaTicket, ChatMensajeResponse, EstadoTicket, TicketResponse, ViajeResponse } from '../types/dto';
@@ -129,6 +129,8 @@ function ChatPanel({
 	const [error, setError] = useState<string | null>(null);
 	const [enviando, setEnviando] = useState(false);
 	const [gestionando, setGestionando] = useState(false);
+	const [pidiendoIA, setPidiendoIA] = useState(false);
+	const [avisoIA, setAvisoIA] = useState<string | null>(null);
 	const mensajesRef = useRef<HTMLDivElement>(null);
 	const panelRef = useRef<HTMLElement>(null);
 	const inputId = useId();
@@ -197,6 +199,23 @@ function ChatPanel({
 		}
 	}
 
+	/** La IA deja un borrador en el campo de texto: lo revisa y lo manda el admin. */
+	async function sugerir() {
+		setPidiendoIA(true);
+		setAvisoIA(null);
+		try {
+			const sugerencia = await api.post<{ respuesta: string | null; aviso: string | null }>(
+				`/api/tickets/${ticket.id}/sugerencia`,
+			);
+			if (sugerencia.respuesta) setTexto(sugerencia.respuesta);
+			setAvisoIA(sugerencia.aviso ?? 'Borrador hecho con IA: revisalo antes de enviarlo.');
+		} catch (err) {
+			setAvisoIA(mensajeDeError(err));
+		} finally {
+			setPidiendoIA(false);
+		}
+	}
+
 	return (
 		<section ref={panelRef} className="tarjeta chat" aria-label={`Chat del ticket ${ticket.id}`}>
 			<header className="chat-cabecera">
@@ -250,6 +269,17 @@ function ChatPanel({
 			</div>
 
 			{error && <p className="aviso aviso-alerta">{error}</p>}
+
+			{esAdmin && abierto && (
+				<div>
+					<button type="button" className="boton-secundario boton-chico" onClick={sugerir} disabled={pidiendoIA}>
+						{pidiendoIA ? 'Pensando…' : 'Sugerir respuesta con IA'}
+					</button>
+					<p className="ayuda" role="status">
+						{avisoIA}
+					</p>
+				</div>
+			)}
 
 			{abierto ? (
 				<form className="chat-form" onSubmit={enviar}>

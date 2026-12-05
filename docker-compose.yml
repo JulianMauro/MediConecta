@@ -116,6 +116,8 @@ services:
       ACTIVEMQ_BROKER_URL: tcp://activemq:61616
       ACTIVEMQ_USER: ${ACTIVEMQ_USER:-admin}
       ACTIVEMQ_PASSWORD: ${ACTIVEMQ_PASSWORD:-admin}
+      # Opcional: sin la clave no hay sugerencias de IA y el resto anda igual.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       REGISTRO_MUNICIPAL_URL: http://legado:8090/habilitaciones
       JWT_SECRET: ${JWT_SECRET:-mediconecta-clave-secreta-de-desarrollo-cambiar-en-produccion-1234567890}
       GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}

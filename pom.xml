@@ -77,6 +77,13 @@
 			<version>3.2.1</version>
 		</dependency>
 
+		<!-- SDK oficial de Claude: solo lo usa el gateway de IA (paquete ia) -->
+		<dependency>
+			<groupId>com.anthropic</groupId>
+			<artifactId>anthropic-java</artifactId>
+			<version>3.17.0</version>
+		</dependency>
+
 		<!-- JJWT: generacion y validacion de los tokens JWT -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
